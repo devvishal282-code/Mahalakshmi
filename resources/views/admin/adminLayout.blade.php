@@ -86,6 +86,12 @@
                     </svg>
                 </summary>
                 <div class="admin-profile-menu">
+                    <a href="{{ route('admin.password.change') }}">
+                        <svg class="admin-menu-icon" viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9m-8 0h9v8h-9zM10 12v2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+                        </svg>
+                        Change Password
+                    </a>
                     <form method="POST" action="{{ route('admin.logout') }}">
                         @csrf
                         <button type="submit">

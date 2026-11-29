@@ -114,4 +114,11 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    'admin_password_reset' => [
+        'otp_expire_minutes' => (int) env('ADMIN_OTP_EXPIRE_MINUTES', 5),
+        'resend_cooldown_seconds' => (int) env('ADMIN_OTP_RESEND_COOLDOWN_SECONDS', 60),
+        'max_attempts' => (int) env('ADMIN_OTP_MAX_ATTEMPTS', 5),
+        'reset_token_expire_minutes' => (int) env('ADMIN_RESET_TOKEN_EXPIRE_MINUTES', 10),
+    ],
+
 ];

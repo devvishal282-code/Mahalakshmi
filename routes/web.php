@@ -16,8 +16,28 @@ use Illuminate\Support\Facades\Route;
 Route::get('/admin', [AdminLoginController::class, 'show'])->name('admin');
 Route::post('/admin', [AdminLoginController::class, 'login'])->middleware('throttle:5,1')->name('admin.login');
 Route::post('/admin/logout', [AdminLoginController::class, 'logout'])->middleware('auth')->name('admin.logout');
+Route::get('/admin/forgot-password', [AdminLoginController::class, 'showForgot'])->name('admin.password.forgot');
+Route::post('/admin/forgot-password', [AdminLoginController::class, 'sendOtp'])
+    ->middleware('throttle:admin-password-reset')
+    ->name('admin.password.email');
+Route::get('/admin/verify-otp', [AdminLoginController::class, 'showOtp'])->name('admin.password.otp');
+Route::post('/admin/verify-otp', [AdminLoginController::class, 'verifyOtp'])
+    ->middleware('throttle:admin-otp-verification')
+    ->name('admin.password.otp.verify');
+Route::post('/admin/resend-otp', [AdminLoginController::class, 'resendOtp'])
+    ->middleware('throttle:admin-password-reset')
+    ->name('admin.password.otp.resend');
+Route::get('/admin/reset-password', [AdminLoginController::class, 'showReset'])->name('admin.password.reset');
+Route::post('/admin/reset-password', [AdminLoginController::class, 'resetPassword'])
+    ->middleware('throttle:admin-password-reset')
+    ->name('admin.password.reset.update');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureAdmin::class])->group(function () {
+    Route::get('/change-password', [AdminLoginController::class, 'edit'])->name('password.change');
+    Route::put('/change-password', [AdminLoginController::class, 'update'])
+        ->middleware('throttle:admin-password-change')
+        ->name('password.change.update');
+
     Route::get('/collections', [AdminCollectionController::class, 'index'])->name('collections.index');
     Route::get('/collections/data', [AdminCollectionController::class, 'data'])->name('collections.data');
     Route::get('/collections/create', [AdminCollectionController::class, 'create'])->name('collections.create');

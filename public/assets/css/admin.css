@@ -246,6 +246,7 @@
     margin: 0;
 }
 
+.admin-profile-menu a,
 .admin-profile-menu button {
     display: flex;
     width: 100%;
@@ -260,14 +261,18 @@
     font: 500 13px "DM Sans", sans-serif;
     text-align: left;
     cursor: pointer;
+    text-decoration: none;
 }
 
+.admin-profile-menu a:hover,
+.admin-profile-menu a:focus-visible,
 .admin-profile-menu button:hover,
 .admin-profile-menu button:focus-visible {
     background: #f0f7f1;
     color: #008f49;
 }
 
+.admin-profile-menu a svg,
 .admin-profile-menu button svg {
     width: 17px;
     height: 17px;
@@ -1810,9 +1815,204 @@
     background: var(--wine-dark);
 }
 
+.admin-login-submit:disabled,
+.admin-auth-text-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.68;
+}
+
+.admin-login-submit.is-loading {
+    position: relative;
+}
+
+.admin-login-submit.is-loading::after {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-left: 9px;
+    border: 2px solid #ffffff66;
+    border-top-color: #fff;
+    border-radius: 50%;
+    content: "";
+    vertical-align: -2px;
+    animation: admin-auth-spin 0.7s linear infinite;
+}
+
+.admin-forgot-link,
+.admin-auth-back-link {
+    color: var(--wine);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.admin-forgot-link {
+    justify-self: end;
+    margin-top: 2px;
+}
+
+.admin-auth-back-link {
+    display: block;
+    margin-top: 18px;
+}
+
+.admin-forgot-link:hover,
+.admin-auth-back-link:hover {
+    color: var(--wine-dark);
+    text-decoration: underline;
+}
+
+.admin-auth-notice {
+    margin: 0 0 14px;
+    padding: 11px 13px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.admin-auth-notice--success {
+    border: 1px solid #b9ddc2;
+    background: #edf8f0;
+    color: #246036;
+}
+
+.admin-password-input {
+    position: relative;
+}
+
+.admin-login-form .admin-password-input input {
+    padding-right: 62px;
+}
+
+.admin-password-input button {
+    position: absolute;
+    top: 50%;
+    right: 11px;
+    padding: 5px;
+    border: 0;
+    background: transparent;
+    color: var(--wine);
+    font: 700 12px "DM Sans", sans-serif;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.admin-otp-input {
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    letter-spacing: 10px;
+    text-align: center;
+}
+
+.admin-resend-form {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.admin-auth-text-button {
+    border: 0;
+    background: transparent;
+    color: var(--wine);
+    font: 700 13px "DM Sans", sans-serif;
+    cursor: pointer;
+}
+
+.admin-password-help {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.admin-password-page {
+    display: grid;
+    min-height: calc(100vh - 260px);
+    place-items: start center;
+    padding: 28px 0;
+}
+
+.admin-password-panel {
+    width: min(100%, 620px);
+    padding: 32px;
+    border: 1px solid #dce8de;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 16px 45px rgba(31, 74, 45, 0.09);
+}
+
+.admin-password-heading {
+    margin-bottom: 20px;
+}
+
+.admin-password-heading .eyebrow {
+    margin: 0 0 6px;
+    color: #008f49;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.admin-password-heading h1 {
+    margin: 0;
+    color: #1e2b22;
+    font: 600 30px/1.2 "Playfair Display", serif;
+}
+
+.admin-password-heading > p:last-child {
+    margin: 9px 0 0;
+    color: #6b756e;
+    font-size: 14px;
+}
+
+.admin-password-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.admin-password-actions > a {
+    min-height: 46px;
+    padding: 13px 20px;
+    border: 1px solid #ccd8ce;
+    border-radius: 5px;
+    color: #48534b;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-password-actions .admin-login-submit {
+    margin-top: 0;
+    padding: 0 22px;
+}
+
+@keyframes admin-auth-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @media (max-width: 480px) {
     .admin-login-card {
         padding: 30px 24px;
+    }
+
+    .admin-password-panel {
+        padding: 24px 18px;
+    }
+
+    .admin-password-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .admin-password-actions > a,
+    .admin-password-actions .admin-login-submit {
+        width: 100%;
+        text-align: center;
     }
 }
 

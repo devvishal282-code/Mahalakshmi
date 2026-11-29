@@ -18,7 +18,11 @@
         <h1>Admin Login</h1>
         <p class="admin-login-intro">Sign in with your administrator account to continue.</p>
 
-        <form method="POST" action="{{ route('admin.login') }}" class="admin-login-form">
+        @if (session('status'))
+            <p class="admin-auth-notice admin-auth-notice--success" role="status">{{ session('status') }}</p>
+        @endif
+
+        <form method="POST" action="{{ route('admin.login') }}" class="admin-login-form" data-admin-auth-form>
             @csrf
 
             <label for="email">Email address</label>
@@ -33,9 +37,27 @@
                 <p class="admin-login-error">{{ $message }}</p>
             @enderror
 
-            <button type="submit" class="admin-login-submit">Sign in</button>
+            <a class="admin-forgot-link" href="{{ route('admin.password.forgot') }}">Forgot Password?</a>
+
+            <button type="submit" class="admin-login-submit" data-submit-label="Signing in...">Sign in</button>
         </form>
     </main>
+    <script>
+        document.querySelector('[data-admin-auth-form]')?.addEventListener('submit', (event) => {
+            const button = event.currentTarget.querySelector('button[type="submit"]');
+
+            if (button?.disabled) {
+                event.preventDefault();
+                return;
+            }
+
+            if (button) {
+                button.disabled = true;
+                button.classList.add('is-loading');
+                button.textContent = button.dataset.submitLabel;
+            }
+        });
+    </script>
 </body>
 
 </html>
