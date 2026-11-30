@@ -17,6 +17,11 @@ class Category extends Model
         'name', 'status', 'created_at', 'updated_at',
     ];
 
+    public function subcategories(): HasMany
+    {
+        return $this->hasMany(Subcategory::class);
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

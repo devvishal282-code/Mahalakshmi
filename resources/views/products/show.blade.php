@@ -18,6 +18,10 @@
             <a href="{{ route('home') }}#products">{{ $product->category->name }}</a>
             <span aria-hidden="true">/</span>
         @endif
+        @if ($product->subcategory)
+            <a href="{{ route('home') }}#subcategory-{{ $product->subcategory->getRouteKey() }}">{{ $product->subcategory->name }}</a>
+            <span aria-hidden="true">/</span>
+        @endif
         <span>{{ $product->name }}</span>
     </nav>
 
@@ -62,6 +66,9 @@
 
             <dl class="product-detail-facts">
                 <div><dt>Category</dt><dd>{{ $product->category?->name ?? 'Uncategorized' }}</dd></div>
+                @if ($product->subcategory)
+                    <div><dt>Subcategory</dt><dd>{{ $product->subcategory->name }}</dd></div>
+                @endif
                 <div><dt>Availability</dt><dd>{{ $product->stock_quantity > 0 ? 'Ready to enquire' : 'Currently unavailable' }}</dd></div>
                 @if ($product->collections->isNotEmpty())
                     <div><dt>Collections</dt><dd>{{ $product->collections->pluck('title')->implode(', ') }}</dd></div>
@@ -80,7 +87,7 @@
                 </details>
                 <details>
                     <summary>Product information</summary>
-                    <p>Product code: ML-{{ strtoupper(substr(hash_hmac('sha256', (string) $product->id, config('app.key')), 0, 8)) }}. Category: {{ $product->category?->name ?? 'Mahalakshmi collection' }}.</p>
+                    <p>Product code: ML-{{ strtoupper(substr(hash_hmac('sha256', (string) $product->id, config('app.key')), 0, 8)) }}. Category: {{ $product->category?->name ?? 'Mahalakshmi collection' }}{{ $product->subcategory ? ' · '.$product->subcategory->name : '' }}.</p>
                 </details>
                 <details>
                     <summary>Returns and exchanges</summary>

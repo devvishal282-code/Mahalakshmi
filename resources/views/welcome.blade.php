@@ -87,6 +87,9 @@
             <a href="#all" class="active" aria-selected="true" role="tab">All</a>
             @foreach ($categories as $category)
                 <a href="#category-{{ $category->getRouteKey() }}" aria-selected="false" role="tab">{{ $category->name }}</a>
+                @foreach ($category->subcategories as $subcategory)
+                    <a href="#subcategory-{{ $subcategory->getRouteKey() }}" aria-selected="false" role="tab">{{ $subcategory->name }}</a>
+                @endforeach
             @endforeach
         </div>
 
@@ -103,12 +106,26 @@
 
             @foreach ($categories as $category)
                 <div class="tab-pane fade" id="category-{{ $category->getRouteKey() }}" role="tabpanel">
-                <div class="product-grid">
-                    @foreach ($products->where('category_id', $category->id) as $product)
-                        @include('partials.product-card', ['product' => $product])
-                    @endforeach
+                    <div class="product-grid">
+                        @forelse ($products->where('category_id', $category->id) as $product)
+                            @include('partials.product-card', ['product' => $product])
+                        @empty
+                            <p>No products are available in this category right now.</p>
+                        @endforelse
+                    </div>
                 </div>
-                </div>
+
+                @foreach ($category->subcategories as $subcategory)
+                    <div class="tab-pane fade" id="subcategory-{{ $subcategory->getRouteKey() }}" role="tabpanel">
+                        <div class="product-grid">
+                            @forelse ($products->where('subcategory_id', $subcategory->id) as $product)
+                                @include('partials.product-card', ['product' => $product])
+                            @empty
+                                <p>No products are available in this subcategory right now.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                @endforeach
             @endforeach
         </div>
 

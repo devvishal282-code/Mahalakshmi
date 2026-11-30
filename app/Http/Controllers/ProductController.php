@@ -6,6 +6,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Models\Category;
 use App\Models\Collection;
 use App\Models\Product;
+use App\Models\Subcategory;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +37,7 @@ class ProductController extends Controller
         $search = trim($request->string('search.value')->toString());
 
         $query = Product::query()
-            ->with(['category:id,name', 'collections:id,title', 'primaryImage']);
+            ->with(['category:id,name', 'subcategory:id,name', 'collections:id,title', 'primaryImage']);
         $totalRecords = (clone $query)->count();
 
         if ($search !== '') {
@@ -50,6 +51,9 @@ class ProductController extends Controller
                     ->orWhere('products.image_path', 'LIKE', "%{$search}%")
                     ->orWhereHas('category', function ($categoryQuery) use ($search): void {
                         $categoryQuery->where('name', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('subcategory', function ($subcategoryQuery) use ($search): void {
+                        $subcategoryQuery->where('name', 'LIKE', "%{$search}%");
                     })
                     ->orWhereHas('collections', function ($collectionQuery) use ($search): void {
                         $collectionQuery->where('title', 'LIKE', "%{$search}%");
@@ -76,6 +80,11 @@ class ProductController extends Controller
                 Category::select('name')->whereColumn('categories.id', 'products.category_id'),
                 $direction
             );
+        } elseif ($columnName === 'subcategory_name') {
+            $query->orderBy(
+                Subcategory::select('name')->whereColumn('subcategories.id', 'products.subcategory_id'),
+                $direction,
+            );
         } elseif (is_string($columnName) && isset($sortableColumns[$columnName])) {
             $query->orderBy($sortableColumns[$columnName], $direction);
         } else {
@@ -88,6 +97,7 @@ class ProductController extends Controller
             ->get([
                 'products.id',
                 'products.category_id',
+                'products.subcategory_id',
                 'products.name',
                 'products.description',
                 'products.price',
@@ -107,6 +117,7 @@ class ProductController extends Controller
             return [
                 'name' => $product->name,
                 'category_name' => $product->category?->name ?? 'Uncategorized',
+                'subcategory_name' => $product->subcategory?->name ?? '—',
                 'collection_names' => $product->collections->pluck('title')->implode(', '),
                 'description' => $product->description,
                 'price' => $product->price,
@@ -296,6 +307,7 @@ class ProductController extends Controller
     {
         $viewData = [
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'subcategories' => Subcategory::query()->orderBy('name')->get(['id', 'category_id', 'name', 'status']),
             'collections' => Collection::query()->orderBy('sort_order')->orderBy('title')->get(['id', 'title', 'status']),
             'product' => $product,
             'selectedCollectionIds' => $product ? $product->collections()->pluck('collections.id')->all() : [],

@@ -57,9 +57,13 @@ class CategoryController extends Controller
             ->get();
         $categoryData = $categories->map(function ($category) {
             $encryptedId = Crypt::encrypt($category->id);
-            $action = '';
-            $action .= '<a class="act-btn me-2 editCategory ms-2" data-id="'.$encryptedId.'" data-bs-toggle="tooltip" data-placement="top" title="'.__('admin.edit').'"><i class="fa-solid fa-edit" aria-hidden="true"></i></a>';
-            $action .= '<a href="javascript:void(0)" id="deleteCategory" class="act-btn del deleteCategory" data-id="'.$encryptedId.'" data-bs-toggle="tooltip" data-placement="top" title="'.__('admin.delete').'"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></a>';
+            $editUrl = route('admin.categories.edit', $category);
+            $deleteUrl = route('admin.categories.destroy', $category);
+            $action = '<a class="act-btn me-2 editCategory ms-2" href="'.$editUrl.'" data-id="'.$encryptedId.'" data-bs-toggle="tooltip" data-placement="top" title="'.__('admin.edit').'"><i class="fa-solid fa-edit" aria-hidden="true"></i></a>';
+            $action .= '<form method="POST" action="'.$deleteUrl.'" class="d-inline" data-swal-confirm="This will remove the category assignment from its products.">';
+            $action .= '<input type="hidden" name="_token" value="'.csrf_token().'">';
+            $action .= '<input type="hidden" name="_method" value="DELETE">';
+            $action .= '<button type="submit" id="deleteCategory" class="act-btn del deleteCategory border-0 bg-transparent" data-id="'.$encryptedId.'" data-bs-toggle="tooltip" data-placement="top" title="'.__('admin.delete').'"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></form>';
 
             return [
                 'name' => $category->name,
@@ -112,6 +116,14 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
+        if ($category->subcategories()->withTrashed()->exists()) {
+            return back()->withErrors(['category' => 'Delete or move its subcategories before deleting this category.']);
+        }
+
+        $category->products()->update([
+            'category_id' => null,
+            'subcategory_id' => null,
+        ]);
         $category->delete();
 
         return redirect()

@@ -18,6 +18,45 @@
             });
         }
 
+        var categorySelect = form.querySelector('#category_id');
+        var subcategorySelect = form.querySelector('#subcategory_id');
+        var initiallySelectedSubcategory = subcategorySelect?.value || '';
+
+        function updateSubcategories() {
+            if (!categorySelect || !subcategorySelect) {
+                return;
+            }
+
+            var categoryId = categorySelect.value;
+            var selectedValue = subcategorySelect.value;
+            var selectedOptionIsVisible = false;
+
+            Array.from(subcategorySelect.options).forEach(function (option) {
+                if (!option.value) {
+                    option.hidden = false;
+                    option.disabled = false;
+                    return;
+                }
+
+                var belongsToCategory = option.dataset.categoryId === categoryId;
+                var isInactive = option.dataset.status === 'draft' && option.value !== initiallySelectedSubcategory;
+                option.hidden = !belongsToCategory || isInactive;
+                option.disabled = !belongsToCategory || isInactive;
+
+                if (option.value === selectedValue && !option.disabled) {
+                    selectedOptionIsVisible = true;
+                }
+            });
+
+            if (!selectedOptionIsVisible) {
+                subcategorySelect.value = '';
+            }
+            subcategorySelect.disabled = categoryId === '';
+        }
+
+        categorySelect?.addEventListener('change', updateSubcategories);
+        updateSubcategories();
+
         var input = form.querySelector('#product_images');
         var gallery = form.querySelector('#product-image-gallery');
         var emptyState = form.querySelector('#product-image-gallery-empty');

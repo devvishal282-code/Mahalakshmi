@@ -383,4 +383,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
+    const initialCategoryLink = Array.from(categoryLinks).find(function (link) {
+        return link.getAttribute('href') === window.location.hash;
+    });
+
+    initialCategoryLink?.click();
+
 });

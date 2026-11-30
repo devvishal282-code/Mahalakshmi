@@ -55,6 +55,12 @@
                             </svg>
                             <span>Category</span>
                         </a>
+                        <a href="{{ route('admin.subcategories.index') }}">
+                            <svg class="admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 5h12M6 12h12M6 19h12M4 5h.01M4 12h.01M4 19h.01" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+                            </svg>
+                            <span>Subcategory</span>
+                        </a>
                         <a href="{{ route('admin.collections.index') }}">
                             <svg class="admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 4h18v16H3zM7 8h10M7 12h10M7 16h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" />

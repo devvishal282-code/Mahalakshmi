@@ -31,6 +31,17 @@
                 <a href="{{ route('home') }}#shop">New arrival <i class="fa-solid fa-chevron-down"></i></a>
                 <div class="dropdown"><a href="{{ route('collections.autumn-edit') }}">The autumn edit</a><a href="{{ route('collections.everyday-elegance') }}">Everyday elegance</a><a href="{{ route('collections.pastel-stories') }}">Pastel stories</a><a href="{{ route('collections.just-added') }}">Just added</a></div>
             </div>
+            <div class="nav-item">
+                <a href="{{ route('home') }}#products">Categories <i class="fa-solid fa-chevron-down"></i></a>
+                <div class="dropdown">
+                    @foreach ($navigationCategories as $navigationCategory)
+                        <a href="{{ route('home') }}#category-{{ $navigationCategory->getRouteKey() }}">{{ $navigationCategory->name }}</a>
+                        @foreach ($navigationCategory->subcategories as $navigationSubcategory)
+                            <a href="{{ route('home') }}#subcategory-{{ $navigationSubcategory->getRouteKey() }}">&nbsp;&nbsp;{{ $navigationSubcategory->name }}</a>
+                        @endforeach
+                    @endforeach
+                </div>
+            </div>
             <a href="{{ route('pages.about-us') }}">About us</a>
             <a href="{{ route('pages.contact-us') }}">Contact us</a>
         </nav>
@@ -83,11 +94,14 @@
 
             <div class="footer-column">
                 <h4>Categories</h4>
-                <a href="{{ route('collections.ethnic-wear') }}">Ethnic wear</a>
-                <a href="{{ route('collections.cord-set') }}">Cord set</a>
-                <a href="{{ route('collections.gown') }}">Gown</a>
-                <a href="{{ route('collections.indo-western') }}">Indo western</a>
-                <a href="{{ route('collections.fusion-wear') }}">Fusion wear</a>
+                @forelse ($navigationCategories as $navigationCategory)
+                    <a href="{{ route('home') }}#category-{{ $navigationCategory->getRouteKey() }}">{{ $navigationCategory->name }}</a>
+                    @foreach ($navigationCategory->subcategories as $navigationSubcategory)
+                        <a href="{{ route('home') }}#subcategory-{{ $navigationSubcategory->getRouteKey() }}">{{ $navigationSubcategory->name }}</a>
+                    @endforeach
+                @empty
+                    <a href="{{ route('home') }}#products">Shop all categories</a>
+                @endforelse
             </div>
         </div>
 

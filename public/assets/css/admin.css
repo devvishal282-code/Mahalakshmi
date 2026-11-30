@@ -758,7 +758,8 @@
     text-align: center;
 }
 
-.admin-product-modal #product-modal-body {
+.admin-product-modal #product-modal-body,
+.admin-product-modal .admin-product-modal-body {
     min-height: 0;
     flex: 1;
     overflow: hidden;

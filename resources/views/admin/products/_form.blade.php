@@ -29,6 +29,26 @@
                     </select>
                 </div>
 
+                <div class="admin-product-field">
+                    <label for="subcategory_id">Subcategory</label>
+                    <select id="subcategory_id" name="subcategory_id">
+                        <option value="">No subcategory</option>
+                        @foreach ($subcategories as $subcategory)
+                            <option
+                                value="{{ $subcategory->id }}"
+                                data-category-id="{{ $subcategory->category_id }}"
+                                data-status="{{ $subcategory->status }}"
+                                @selected(old('subcategory_id', $product?->subcategory_id) == $subcategory->id)
+                            >
+                                {{ $subcategory->name }}{{ $subcategory->status === 'draft' ? ' (Draft)' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('subcategory_id')
+                        <span class="admin-product-field-error">{{ $message }}</span>
+                    @enderror
+                </div>
+
                 <div class="admin-product-field admin-product-field-full">
                     <label for="collection_ids">Collections</label>
                     <select id="collection_ids" class="admin-product-collections-select" name="collection_ids[]" multiple data-placeholder="Search and select collections">

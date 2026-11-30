@@ -7,6 +7,7 @@ use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ContentPageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StorefrontProductController;
+use App\Http\Controllers\SubcategoryController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Models\Category;
 use App\Models\Product;
@@ -53,6 +54,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureAdmin::class])
     Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
+    Route::get('/subcategories', [SubcategoryController::class, 'index'])->name('subcategories.index');
+    Route::get('/subcategories/data', [SubcategoryController::class, 'data'])->name('subcategories.data');
+    Route::get('/subcategories/create', [SubcategoryController::class, 'create'])->name('subcategories.create');
+    Route::post('/subcategories', [SubcategoryController::class, 'store'])->name('subcategories.store');
+    Route::get('/subcategories/{subcategory}/edit', [SubcategoryController::class, 'edit'])->name('subcategories.edit');
+    Route::put('/subcategories/{subcategory}', [SubcategoryController::class, 'update'])->name('subcategories.update');
+    Route::delete('/subcategories/{subcategory}', [SubcategoryController::class, 'destroy'])->name('subcategories.destroy');
+
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/data', [ProductController::class, 'data'])->name('products.data');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
@@ -63,19 +72,37 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureAdmin::class])
 });
 
 Route::get('/', function () {
+    $visibleProduct = function (Builder $query): void {
+        $query
+            ->where('products.status', 'active')
+            ->where('products.show_marketplace', true)
+            ->whereHas('category', function (Builder $categoryQuery): void {
+                $categoryQuery->where('status', 'active');
+            })
+            ->where(function (Builder $subcategoryQuery): void {
+                $subcategoryQuery
+                    ->whereNull('products.subcategory_id')
+                    ->orWhereHas('subcategory', function (Builder $query): void {
+                        $query->where('status', 'active');
+                    });
+            });
+    };
+
     $categories = Category::query()
         ->where('status', 'active')
-        ->whereHas('products', function (Builder $query): void {
-            $query->where('status', 'active')->where('show_marketplace', true);
-        })
+        ->whereHas('products', $visibleProduct)
+        ->with(['subcategories' => function ($query) use ($visibleProduct): void {
+            $query
+                ->where('status', 'active')
+                ->whereHas('products', $visibleProduct)
+                ->orderBy('name');
+        }])
         ->orderBy('name')
         ->get();
 
     $products = Product::query()
-        ->with(['category:id,name', 'primaryImage'])
-        ->where('status', 'active')
-        ->where('show_marketplace', true)
-        ->whereIn('category_id', $categories->modelKeys())
+        ->with(['category:id,name', 'subcategory:id,name', 'primaryImage'])
+        ->where($visibleProduct)
         ->latest()
         ->get();
 

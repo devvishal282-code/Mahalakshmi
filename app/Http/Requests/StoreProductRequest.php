@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Product;
+use App\Models\Subcategory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -17,7 +18,8 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'subcategory_id' => ['nullable', 'integer', Rule::exists('subcategories', 'id')->whereNull('deleted_at')],
             'collection_ids' => ['sometimes', 'array'],
             'collection_ids.*' => ['nullable', 'integer', 'distinct', Rule::exists('collections', 'id')],
             'name' => ['required', 'string', 'max:255'],
@@ -40,6 +42,17 @@ class StoreProductRequest extends FormRequest
             function (Validator $validator): void {
                 if ($validator->errors()->hasAny(['product_images', 'product_images.*', 'removed_image_ids', 'removed_image_ids.*', 'primary_image'])) {
                     return;
+                }
+
+                $categoryId = $this->input('category_id');
+                $subcategoryId = $this->input('subcategory_id');
+
+                if ($subcategoryId !== null && $subcategoryId !== '') {
+                    $subcategory = Subcategory::query()->find($subcategoryId);
+
+                    if ($subcategory === null || (string) $subcategory->category_id !== (string) $categoryId) {
+                        $validator->errors()->add('subcategory_id', 'Choose a subcategory belonging to the selected category.');
+                    }
                 }
 
                 $product = $this->route('product');

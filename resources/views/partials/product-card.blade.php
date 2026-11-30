@@ -11,7 +11,12 @@
             <img src="{{ $imageUrl }}" alt="{{ $product->name }}" onerror="this.onerror=null;this.src='{{ $fallbackImage }}';">
         </a>
         <button class="heart" type="button" aria-label="Add to wishlist"><i class="fa-regular fa-heart"></i></button>
-        <span>{{ $product->category?->name ?? 'Collection' }}</span>
+        <span>
+            {{ $product->category?->name ?? 'Collection' }}
+            @if ($product->subcategory)
+                · {{ $product->subcategory->name }}
+            @endif
+        </span>
     </div>
     <h3><a href="{{ $productUrl }}">{{ $product->name }}</a></h3>
     <p class="rating">₹{{ number_format((float) $product->price) }} <em>{{ $product->stock_quantity }} in stock</em></p>

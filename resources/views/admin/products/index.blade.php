@@ -30,6 +30,7 @@
                         <tr>
                             <th>Product</th>
                             <th>Category</th>
+                            <th>Subcategory</th>
                             <th>Collections</th>
                             <th>Description</th>
                             <th>Price</th>
@@ -90,6 +91,13 @@
                 {
                     data: 'category_name',
                     name: 'category_name',
+                    orderable: true,
+                    searchable: true,
+                    render: $.fn.dataTable.render.text()
+                },
+                {
+                    data: 'subcategory_name',
+                    name: 'subcategory_name',
                     orderable: true,
                     searchable: true,
                     render: $.fn.dataTable.render.text()

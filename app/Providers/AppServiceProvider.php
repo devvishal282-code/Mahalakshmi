@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +25,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        view()->composer('layouts.app', function (View $view): void {
+            $view->with('navigationCategories', Category::query()
+                ->where('status', 'active')
+                ->with(['subcategories' => function ($query): void {
+                    $query->where('status', 'active')->orderBy('name');
+                }])
+                ->orderBy('name')
+                ->get(['id', 'name']));
+        });
+
         RateLimiter::for('admin-password-reset', function (Request $request): array {
             $email = Str::lower((string) $request->input('email'));
 
