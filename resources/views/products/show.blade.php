@@ -7,7 +7,9 @@
     $fallbackImage = asset('images/footer-bg.webp');
     $primaryImage = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
     $mainImageUrl = $primaryImage?->url() ?? $fallbackImage;
-    $whatsAppUrl = 'https://wa.me/919825572454?text='.rawurlencode('Hello, I would like to know more about '.$product->name.'. '.route('products.show', $product));
+    $wishlistId = hash_hmac('sha256', (string) $product->id, config('app.key'));
+    $productUrl = route('products.show', $product);
+    $whatsAppUrl = 'https://wa.me/919825572454?text='.rawurlencode('Hello, I would like to know more about '.$product->name.'. '.$productUrl);
 @endphp
 
 <main class="product-detail-page">
@@ -54,7 +56,7 @@
             @endif
         </div>
 
-        <div class="product-detail-summary" data-product-id="{{ $product->getRouteKey() }}" data-product-name="{{ $product->name }}" data-product-image="{{ $mainImageUrl }}">
+        <div class="product-detail-summary" data-product-id="{{ $wishlistId }}" data-product-name="{{ $product->name }}" data-product-image="{{ $mainImageUrl }}" data-product-url="{{ $productUrl }}">
             <p class="product-detail-kicker">{{ $product->collections->first()?->title ?? 'Mahalakshmi Collection' }}</p>
             <h1 id="product-title">{{ $product->name }}</h1>
             <div class="product-detail-meta">
@@ -76,7 +78,14 @@
             </dl>
 
             <div class="product-detail-actions">
-                <a class="product-detail-whatsapp" href="{{ $whatsAppUrl }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Enquire on WhatsApp</a>
+                <a
+                    class="product-detail-whatsapp"
+                    href="{{ $whatsAppUrl }}"
+                    target="_blank"
+                    rel="noopener"
+                    data-whatsapp-enquiry
+                    data-notification-url="{{ route('products.whatsapp-enquiries.store', $product) }}"
+                ><i class="fa-brands fa-whatsapp"></i> Enquire on WhatsApp</a>
                 <button class="product-detail-wishlist heart" type="button" aria-label="Add to wishlist"><i class="fa-regular fa-heart"></i><span>Add to wishlist</span></button>
             </div>
 

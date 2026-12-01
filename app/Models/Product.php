@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasEncodedRouteKey;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -34,6 +35,27 @@ class Product extends Model
         ];
     }
 
+    public function scopeVisibleInStorefront(Builder $query): Builder
+    {
+        return $query
+            ->where('products.status', 'active')
+            ->where('products.show_marketplace', true)
+            ->where(function (Builder $categoryQuery): void {
+                $categoryQuery
+                    ->whereNull('products.category_id')
+                    ->orWhereHas('category', function (Builder $query): void {
+                        $query->where('status', 'active');
+                    });
+            })
+            ->where(function (Builder $subcategoryQuery): void {
+                $subcategoryQuery
+                    ->whereNull('products.subcategory_id')
+                    ->orWhereHas('subcategory', function (Builder $query): void {
+                        $query->where('status', 'active');
+                    });
+            });
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -57,5 +79,10 @@ class Product extends Model
     public function primaryImage(): HasOne
     {
         return $this->hasOne(ProductImage::class)->where('is_primary', true)->oldestOfMany();
+    }
+
+    public function adminNotifications(): HasMany
+    {
+        return $this->hasMany(AdminNotification::class);
     }
 }

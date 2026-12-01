@@ -4,12 +4,13 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>@yield('title', 'Mahalakshmi | Contemporary Indian Wear')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}">
     @stack('styles')
 </head>
 
@@ -22,36 +23,35 @@
         </a>
         <button class="menu-toggle" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
         <nav class="main-nav" aria-label="Main navigation">
-            <a href="{{ route('home') }}#home">Home</a>
-            <div class="nav-item">
-                <a href="{{ route('home') }}#shop">Collections       <i class="fa-solid fa-chevron-down"></i></a>
-                <div class="dropdown"><a href="{{ route('collections.index') }}">All Collections</a><a href="{{ route('festive-favorites') }}">Festive favourites</a><a href="{{ route('collections.coord-sets') }}">Co-ord sets</a><a href="{{ route('collections.designer-kurtas') }}">Designer kurtas</a><a href="{{ route('collections.wedding-edit') }}">Wedding edit</a></div>
-            </div>
-            <div class="nav-item">
-                <a href="{{ route('home') }}#shop">New arrival <i class="fa-solid fa-chevron-down"></i></a>
-                <div class="dropdown"><a href="{{ route('collections.autumn-edit') }}">The autumn edit</a><a href="{{ route('collections.everyday-elegance') }}">Everyday elegance</a><a href="{{ route('collections.pastel-stories') }}">Pastel stories</a><a href="{{ route('collections.just-added') }}">Just added</a></div>
-            </div>
-            <div class="nav-item">
-                <a href="{{ route('home') }}#products">Categories <i class="fa-solid fa-chevron-down"></i></a>
-                <div class="dropdown">
-                    @foreach ($navigationCategories as $navigationCategory)
-                        <a href="{{ route('home') }}#category-{{ $navigationCategory->getRouteKey() }}">{{ $navigationCategory->name }}</a>
-                        @foreach ($navigationCategory->subcategories as $navigationSubcategory)
-                            <a href="{{ route('home') }}#subcategory-{{ $navigationSubcategory->getRouteKey() }}">&nbsp;&nbsp;{{ $navigationSubcategory->name }}</a>
-                        @endforeach
-                    @endforeach
-                </div>
-            </div>
-            <a href="{{ route('pages.about-us') }}">About us</a>
-            <a href="{{ route('pages.contact-us') }}">Contact us</a>
+            <a href="{{ route('home') }}#home" @class(['is-active' => request()->routeIs('home')]) @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
+            <a href="{{ route('collections.index') }}" data-nav-collections @class(['is-active' => request()->routeIs('collections.*', 'festive-favorites')]) @if (request()->routeIs('collections.*', 'festive-favorites')) aria-current="page" @endif>Collections</a>
+            <a href="{{ route('categories.index') }}" data-nav-categories @class(['is-active' => request()->routeIs('categories.*', 'products.*', 'storefront.*')]) @if (request()->routeIs('categories.*', 'products.*', 'storefront.*')) aria-current="page" @endif>Categories</a>
+            <a href="{{ route('pages.about-us') }}" @class(['is-active' => request()->routeIs('pages.about-us')]) @if (request()->routeIs('pages.about-us')) aria-current="page" @endif>About us</a>
+            <a href="{{ route('pages.contact-us') }}" @class(['is-active' => request()->routeIs('pages.contact-us')]) @if (request()->routeIs('pages.contact-us')) aria-current="page" @endif>Contact us</a>
         </nav>
         <div class="nav-actions">
-            <a class="wish" href="{{ route('wishlist.index') }}" aria-label="Wishlist" title="Wishlist">
+            <a @class(['wish', 'is-active' => request()->routeIs('wishlist.index')]) href="{{ route('wishlist.index') }}" aria-label="Wishlist" title="Wishlist" @if (request()->routeIs('wishlist.index')) aria-current="page" @endif>
                 <i class="fa-regular fa-heart" aria-hidden="true"></i>
                 <b data-wishlist-count aria-live="polite">0</b>
                 <span>Wishlist</span>
             </a>
-            <button class="bag" aria-label="Cart"><i class="fa-solid fa-bag-shopping"></i><b>0</b><span>Cart</span></button>
+            @if ($navigationCategoryData->count() > 1)
+                <div class="category-switcher" data-category-switcher role="group" aria-label="Choose shopping category">
+                    @foreach ($navigationCategoryData as $navigationCategoryOption)
+                        <button
+                            class="category-switcher-option"
+                            type="button"
+                            data-category-switch-option="{{ $navigationCategoryOption['key'] }}"
+                            data-category-selection-endpoint="{{ $navigationCategoryOption['selection_endpoint'] }}"
+                            data-category-destination="{{ $navigationCategoryOption['categories_url'] }}"
+                            aria-pressed="false"
+                        >
+                            <i class="fa-solid {{ $navigationCategoryOption['icon'] }}" aria-hidden="true"></i>
+                            <span>{{ $navigationCategoryOption['name'] }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </header>
 
@@ -95,9 +95,9 @@
             <div class="footer-column">
                 <h4>Categories</h4>
                 @forelse ($navigationCategories as $navigationCategory)
-                    <a href="{{ route('home') }}#category-{{ $navigationCategory->getRouteKey() }}">{{ $navigationCategory->name }}</a>
+                    <a href="{{ route('home') }}#category-{{ \Illuminate\Support\Str::slug($navigationCategory->name) }}">{{ $navigationCategory->name }}</a>
                     @foreach ($navigationCategory->subcategories as $navigationSubcategory)
-                        <a href="{{ route('home') }}#subcategory-{{ $navigationSubcategory->getRouteKey() }}">{{ $navigationSubcategory->name }}</a>
+                        <a href="{{ route('home') }}#subcategory-{{ \Illuminate\Support\Str::slug($navigationCategory->name) }}--{{ \Illuminate\Support\Str::slug($navigationSubcategory->name) }}">{{ $navigationSubcategory->name }}</a>
                     @endforeach
                 @empty
                     <a href="{{ route('home') }}#products">Shop all categories</a>
@@ -111,7 +111,8 @@
     </footer>
 
     <button class="back-top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
-    <script src="{{ asset('assets/js/app.js') }}" defer></script>
+    <script type="application/json" id="navigation-category-data">@json($navigationCategoryData)</script>
+    <script src="{{ asset('assets/js/app.js') }}?v={{ filemtime(public_path('assets/js/app.js')) }}" defer></script>
     @stack('scripts')
 </body>
 

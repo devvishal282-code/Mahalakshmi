@@ -3,15 +3,48 @@
 @section('title', 'Élan — Contemporary Indian Wear')
 
 @section('content')
+@if ($categoryOptions->isNotEmpty())
+    <dialog class="category-selector" data-category-selector aria-labelledby="category-selector-title" aria-describedby="category-selector-description">
+        <div class="category-selector-panel">
+            <div class="category-selector-heading">
+                <span class="category-selector-mark" aria-hidden="true"><i class="fa-solid fa-sparkles"></i></span>
+                <p class="eyebrow">YOUR MAHALAKSHMI EXPERIENCE</p>
+                <h2 id="category-selector-title">What would you love to explore?</h2>
+                <p id="category-selector-description">Choose a collection to shape your shopping experience. You can switch anytime.</p>
+            </div>
+
+            <div class="category-selector-grid">
+                @foreach ($categoryOptions as $option)
+                    <button class="category-choice-card category-choice-card--{{ $option['theme'] }}" type="button" data-select-category="{{ $option['key'] }}">
+                        <span class="category-choice-image">
+                            <img src="{{ $option['image'] }}" alt="{{ $option['name'] }} collection" decoding="async" onerror="this.onerror=null;this.src='{{ asset('images/footer-bg.webp') }}';">
+                            <span class="category-choice-icon" aria-hidden="true"><i class="fa-solid {{ $option['icon'] }}"></i></span>
+                        </span>
+                        <span class="category-choice-copy">
+                            <strong>{{ $option['name'] }}</strong>
+                            <span>{{ $option['description'] }}</span>
+                            <span class="category-choice-action">Explore {{ $option['name'] }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </span>
+                    </button>
+                @endforeach
+            </div>
+
+            <p class="category-selector-error" data-category-selector-error role="alert" hidden></p>
+        </div>
+    </dialog>
+
+    <script type="application/json" id="category-experience-data">@json($categoryOptions)</script>
+@endif
+
 <main id="home">
     <section class="hero" aria-label="Festive collection">
         <video class="hero-video" muted loop playsinline preload="none" data-deferred-autoplay poster="https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=1800&q=85" aria-label="Woman walking in a meadow">
             <source data-src="{{ asset('storage/videos/hero-meadow.mp4') }}" type="video/mp4" />
         </video>
         <div class="hero-copy">
-            <p>MAHALAKSHMI • THE ART OF LIVING BEAUTIFULLY</p>
-            <h1>Elegance in Every Detail.</h1>
-            <p>Discover timeless ethnic fashion, exquisite jewellery, and beautiful décor crafted to celebrate every special moment.</p>
+            <p data-category-hero-eyebrow>MAHALAKSHMI • THE ART OF LIVING BEAUTIFULLY</p>
+            <h1 data-category-hero-title>Elegance in Every Detail.</h1>
+            <p data-category-hero-description>Discover timeless ethnic fashion, exquisite jewellery, and beautiful décor crafted to celebrate every special moment.</p>
             <a class="button filled" href="{{ route('collections.index') }}">Shop now <i class="fa-solid fa-arrow-right"></i></a>
         </div>
         <div class="scroll-hint"><span></span>Scroll to explore</div>
@@ -76,60 +109,31 @@
         </div>
     </section>
 
-    <section class="products wrap reveal" id="products">
-        <div class="section-top centered">
-            <div>
-                <p class="eyebrow">DISCOVER BY STYLE</p>
-                <h2>Explore categories</h2>
-            </div>
-        </div>
-        <div class="category-links" aria-label="Product categories">
-            <a href="#all" class="active" aria-selected="true" role="tab">All</a>
-            @foreach ($categories as $category)
-                <a href="#category-{{ $category->getRouteKey() }}" aria-selected="false" role="tab">{{ $category->name }}</a>
-                @foreach ($category->subcategories as $subcategory)
-                    <a href="#subcategory-{{ $subcategory->getRouteKey() }}" aria-selected="false" role="tab">{{ $subcategory->name }}</a>
-                @endforeach
-            @endforeach
-        </div>
-
-        <div class="tab-content">
-            <div class="tab-pane fade show active" id="all" role="tabpanel">
-                <div class="product-grid">
-                    @forelse ($products as $product)
-                        @include('partials.product-card', ['product' => $product])
-                    @empty
-                        <p>No products are available right now.</p>
-                    @endforelse
+    <section class="products wrap reveal category-experience" id="products" aria-live="polite">
+        <div class="category-experience-shell" data-category-experience-shell>
+            <div class="category-experience-content" data-category-experience-content>
+                <div class="category-experience-placeholder">
+                    <span aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                    @if ($categoryOptions->isNotEmpty())
+                        <p class="eyebrow">A COLLECTION CHOSEN BY YOU</p>
+                        <h2>Select your shopping world</h2>
+                        <p>Choose a category to discover products curated around what you love.</p>
+                    @else
+                        <p class="eyebrow">NEW COLLECTIONS COMING SOON</p>
+                        <h2>Something beautiful is on its way</h2>
+                        <p>Our next edit is being curated. Please visit again soon.</p>
+                    @endif
                 </div>
             </div>
 
-            @foreach ($categories as $category)
-                <div class="tab-pane fade" id="category-{{ $category->getRouteKey() }}" role="tabpanel">
-                    <div class="product-grid">
-                        @forelse ($products->where('category_id', $category->id) as $product)
-                            @include('partials.product-card', ['product' => $product])
-                        @empty
-                            <p>No products are available in this category right now.</p>
-                        @endforelse
-                    </div>
-                </div>
+            <div class="category-transition-loader" data-category-loader hidden aria-hidden="true">
+                <span class="category-loader-icon"><i class="fa-solid fa-gem"></i></span>
+                <strong data-category-loader-title>Curating your collection</strong>
+                <span data-category-loader-message>Finding pieces made for your moment…</span>
+            </div>
 
-                @foreach ($category->subcategories as $subcategory)
-                    <div class="tab-pane fade" id="subcategory-{{ $subcategory->getRouteKey() }}" role="tabpanel">
-                        <div class="product-grid">
-                            @forelse ($products->where('subcategory_id', $subcategory->id) as $product)
-                                @include('partials.product-card', ['product' => $product])
-                            @empty
-                                <p>No products are available in this subcategory right now.</p>
-                            @endforelse
-                        </div>
-                    </div>
-                @endforeach
-            @endforeach
+            <p class="category-load-error" data-category-load-error role="alert" hidden></p>
         </div>
-
-        <a class="button outline view-all" href="{{ route('collections.index') }}" style="width: 200px;">View all products</a>
     </section>
 
     <section class="statement wrap reveal" id="story">

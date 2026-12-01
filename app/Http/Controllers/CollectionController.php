@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Collection;
+use App\Models\Product;
+use App\Models\Subcategory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class CollectionController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $collections = Collection::query()
             ->where('status', 'active')
@@ -20,7 +24,57 @@ class CollectionController extends Controller
             $collection->setAttribute('image_url', $this->collectionImageUrl($collection->image_path));
         }
 
-        return view('collections.index', compact('collections'));
+        $activeCategories = Category::query()
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $requestedCategoryKey = $request->string('category')->toString();
+        $selectedCategory = $activeCategories->first(
+            fn (Category $category): bool => Str::slug($category->name) === $requestedCategoryKey
+        );
+
+        if ($selectedCategory === null && $requestedCategoryKey === '') {
+            $selectedCategory = $activeCategories->firstWhere(
+                'id',
+                $request->session()->get('storefront.selected_category_id')
+            );
+        }
+
+        if ($selectedCategory !== null) {
+            $request->session()->put('storefront.selected_category_id', $selectedCategory->id);
+        }
+
+        $requestedSubcategoryKey = $request->string('subcategory')->toString();
+        $selectedSubcategory = $selectedCategory && $requestedSubcategoryKey !== ''
+            ? Subcategory::query()
+                ->where('category_id', $selectedCategory->id)
+                ->where('status', 'active')
+                ->get(['id', 'name'])
+                ->first(fn (Subcategory $subcategory): bool => Str::slug($subcategory->name) === $requestedSubcategoryKey)
+            : null;
+
+        $products = Product::query()
+            ->visibleInStorefront()
+            ->when(
+                $selectedCategory,
+                fn ($query) => $query->where('products.category_id', $selectedCategory->id)
+            )
+            ->when(
+                $selectedSubcategory,
+                fn ($query) => $query->where('products.subcategory_id', $selectedSubcategory->id)
+            )
+            ->with(['category:id,name', 'subcategory:id,name', 'primaryImage'])
+            ->latest('products.created_at')
+            ->orderByDesc('products.id')
+            ->get();
+
+        return view('collections.index', compact(
+            'collections',
+            'products',
+            'selectedCategory',
+            'selectedSubcategory'
+        ));
     }
 
     private function collectionImageUrl(?string $imagePath): ?string
@@ -114,8 +168,7 @@ class CollectionController extends Controller
             ->firstOrFail();
 
         $products = $collection->products()
-            ->where('products.status', 'active')
-            ->where('products.show_marketplace', true)
+            ->visibleInStorefront()
             ->with(['category:id,name', 'subcategory:id,name', 'primaryImage'])
             ->latest('products.created_at')
             ->get();

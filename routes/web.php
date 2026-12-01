@@ -2,16 +2,17 @@
 
 use App\Http\Controllers\AdminCollectionController;
 use App\Http\Controllers\AdminLoginController;
+use App\Http\Controllers\AdminNotificationController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CategorySelectionController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ContentPageController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\StorefrontProductController;
 use App\Http\Controllers\SubcategoryController;
+use App\Http\Controllers\WhatsAppEnquiryController;
 use App\Http\Middleware\EnsureAdmin;
-use App\Models\Category;
-use App\Models\Product;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/admin', [AdminLoginController::class, 'show'])->name('admin');
@@ -38,6 +39,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureAdmin::class])
     Route::put('/change-password', [AdminLoginController::class, 'update'])
         ->middleware('throttle:admin-password-change')
         ->name('password.change.update');
+
+    Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/{notification}', [AdminNotificationController::class, 'show'])->name('notifications.show');
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
     Route::get('/collections', [AdminCollectionController::class, 'index'])->name('collections.index');
     Route::get('/collections/data', [AdminCollectionController::class, 'data'])->name('collections.data');
@@ -71,45 +76,22 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureAdmin::class])
     Route::delete('/products/delete', [ProductController::class, 'destroy'])->name('products.destroy');
 });
 
-Route::get('/', function () {
-    $visibleProduct = function (Builder $query): void {
-        $query
-            ->where('products.status', 'active')
-            ->where('products.show_marketplace', true)
-            ->whereHas('category', function (Builder $categoryQuery): void {
-                $categoryQuery->where('status', 'active');
-            })
-            ->where(function (Builder $subcategoryQuery): void {
-                $subcategoryQuery
-                    ->whereNull('products.subcategory_id')
-                    ->orWhereHas('subcategory', function (Builder $query): void {
-                        $query->where('status', 'active');
-                    });
-            });
-    };
-
-    $categories = Category::query()
-        ->where('status', 'active')
-        ->whereHas('products', $visibleProduct)
-        ->with(['subcategories' => function ($query) use ($visibleProduct): void {
-            $query
-                ->where('status', 'active')
-                ->whereHas('products', $visibleProduct)
-                ->orderBy('name');
-        }])
-        ->orderBy('name')
-        ->get();
-
-    $products = Product::query()
-        ->with(['category:id,name', 'subcategory:id,name', 'primaryImage'])
-        ->where($visibleProduct)
-        ->latest()
-        ->get();
-
-    return view('welcome', compact('categories', 'products'));
-})->name('home');
+Route::get('/', [StorefrontController::class, 'index'])->name('home');
+Route::get('/categories', [StorefrontController::class, 'categories'])->name('categories.index');
+Route::get('/categories/{category}/products', [StorefrontController::class, 'categoryProducts'])
+    ->name('categories.products.index');
+Route::get('/categories/{category}/subcategories/{subcategory}/products', [StorefrontController::class, 'subcategoryProducts'])
+    ->name('categories.subcategories.products.index');
+Route::get('/shop/categories/{category}', [StorefrontController::class, 'show'])
+    ->name('storefront.categories.show');
+Route::post('/shop/categories/{category}/selections', [CategorySelectionController::class, 'store'])
+    ->middleware('throttle:category-selection')
+    ->name('storefront.categories.selections.store');
 
 Route::get('/products/{product}', [StorefrontProductController::class, 'show'])->name('products.show');
+Route::post('/products/{product}/whatsapp-enquiries', [WhatsAppEnquiryController::class, 'store'])
+    ->middleware('throttle:whatsapp-enquiry')
+    ->name('products.whatsapp-enquiries.store');
 
 Route::view('/wishlist', 'wishlist.index')->name('wishlist.index');
 

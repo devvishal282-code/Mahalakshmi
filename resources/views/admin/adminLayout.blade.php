@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ filemtime(public_path('assets/css/admin.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
@@ -79,6 +79,71 @@
                     <span>Market Place</span>
                 </a>
             </div>
+
+            <details class="admin-notification-dropdown{{ $unreadAdminNotificationCount > 0 ? ' has-unread' : '' }}">
+                <summary class="admin-notification-button" aria-label="Open notifications">
+                    <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                    <span class="visually-hidden">Notifications</span>
+                    @if ($unreadAdminNotificationCount > 0)
+                        <span class="admin-notification-count" aria-label="{{ $unreadAdminNotificationCount }} unread notifications">{{ $unreadAdminNotificationCount > 99 ? '99+' : $unreadAdminNotificationCount }}</span>
+                    @endif
+                </summary>
+                <div class="admin-notification-menu">
+                    <div class="admin-notification-menu-heading">
+                        <div>
+                            <strong>Notifications</strong>
+                            <small>{{ $unreadAdminNotificationCount > 0 ? $unreadAdminNotificationCount.' unread' : 'All caught up' }}</small>
+                        </div>
+                        <a href="{{ route('admin.notifications.index') }}">View all</a>
+                    </div>
+
+                    <div class="admin-notification-preview-list">
+                        @if ($recentAdminNotifications->isNotEmpty())
+                            @foreach ($recentAdminNotifications->groupBy(fn ($notification) => $notification->created_at->toDateString()) as $dateNotifications)
+                                @php
+                                    $previewDate = $dateNotifications->first()->created_at;
+                                    $previewDateLabel = match (true) {
+                                        $previewDate->isToday() => 'Today',
+                                        $previewDate->isYesterday() => 'Yesterday',
+                                        default => $previewDate->format('d M Y'),
+                                    };
+                                @endphp
+                                <p class="admin-notification-preview-date">{{ $previewDateLabel }}</p>
+                                @foreach ($dateNotifications as $notification)
+                                    @php
+                                        $notificationIcon = match ($notification->type) {
+                                            'whatsapp_enquiry' => 'fa-brands fa-whatsapp',
+                                            'category_selection' => 'fa-solid fa-layer-group',
+                                            default => 'fa-regular fa-bell',
+                                        };
+                                        $notificationSubject = $notification->product?->name
+                                            ?? $notification->data['product_name']
+                                            ?? $notification->data['category_name']
+                                            ?? $notification->message;
+                                    @endphp
+                                    <a class="admin-notification-preview{{ $notification->read_at === null ? ' is-unread' : '' }}" href="{{ route('admin.notifications.show', $notification) }}">
+                                        <span class="admin-notification-preview-icon" aria-hidden="true"><i class="{{ $notificationIcon }}"></i></span>
+                                        <span>
+                                            <strong>{{ $notification->title }}</strong>
+                                            <small>{{ $notificationSubject }}</small>
+                                            <time datetime="{{ $notification->created_at->toAtomString() }}">{{ $notification->created_at->diffForHumans() }}</time>
+                                        </span>
+                                    </a>
+                                @endforeach
+                            @endforeach
+                        @else
+                            <p class="admin-notification-empty">No notifications yet.</p>
+                        @endif
+                    </div>
+
+                    @if ($unreadAdminNotificationCount > 0)
+                        <form method="POST" action="{{ route('admin.notifications.read-all') }}">
+                            @csrf
+                            <button type="submit" class="admin-notification-read-all">Mark all as read</button>
+                        </form>
+                    @endif
+                </div>
+            </details>
 
             <details class="admin-profile-dropdown">
                 <summary class="admin-profile-button" aria-label="Open profile menu">

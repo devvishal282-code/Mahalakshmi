@@ -143,6 +143,28 @@ document.querySelectorAll('[data-product-gallery]').forEach((gallery) => {
 
 const wishlistStorageKey = 'mahalakshmi-wishlist';
 
+const isSafeWebUrl = (value) => {
+  if (typeof value !== 'string' || value.length === 0) {
+    return false;
+  }
+
+  try {
+    const url = new URL(value, window.location.origin);
+
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch (error) {
+    return false;
+  }
+};
+
+const isSafeProductUrl = (value) => {
+  if (!isSafeWebUrl(value)) {
+    return false;
+  }
+
+  return new URL(value, window.location.origin).origin === window.location.origin;
+};
+
 const readWishlist = () => {
   try {
     const storedWishlist = JSON.parse(window.localStorage.getItem(wishlistStorageKey) || '[]');
@@ -156,8 +178,15 @@ const readWishlist = () => {
       && typeof product.id === 'string'
       && typeof product.name === 'string'
       && typeof product.image === 'string'
-      && (product.image.startsWith('https://') || product.image.startsWith('/'))
-    ));
+      && isSafeWebUrl(product.image)
+      && (typeof product.url === 'undefined' || isSafeProductUrl(product.url))
+    )).map((product) => ({
+      id: product.id,
+      name: product.name,
+      image: product.image,
+      alt: typeof product.alt === 'string' ? product.alt : product.name,
+      url: isSafeProductUrl(product.url) ? product.url : null
+    }));
   } catch (error) {
     console.error('Unable to read the wishlist from browser storage.', error);
     return [];
@@ -177,6 +206,7 @@ const getWishlistProduct = (button) => {
   const title = card?.dataset.productName || card?.querySelector('h1, h2, h3')?.textContent?.trim();
   const image = card?.querySelector('.product-image img, img');
   const imageSource = card?.dataset.productImage || image?.src;
+  const productLink = card?.dataset.productUrl || card?.querySelector('a[href]')?.href;
 
   if (!title || !imageSource) {
     return null;
@@ -186,7 +216,8 @@ const getWishlistProduct = (button) => {
     id: card?.dataset.productId || title.toLocaleLowerCase().replace(/\s+/g, ' '),
     name: title,
     image: imageSource,
-    alt: image?.alt || title
+    alt: image?.alt || title,
+    url: isSafeProductUrl(productLink) ? productLink : null
   };
 };
 
@@ -236,6 +267,12 @@ const renderWishlistPage = (wishlist) => {
     const icon = document.createElement('i');
 
     card.className = 'festive-product-card';
+    card.dataset.productId = product.id;
+    card.dataset.productName = product.name;
+    card.dataset.productImage = product.image;
+    if (product.url) {
+      card.dataset.productUrl = product.url;
+    }
     image.src = product.image;
     image.alt = product.alt;
     title.textContent = product.name;
@@ -246,7 +283,8 @@ const renderWishlistPage = (wishlist) => {
     icon.className = 'fa-solid fa-heart';
     icon.setAttribute('aria-hidden', 'true');
     removeButton.append(icon, document.createTextNode(' Remove'));
-    removeButton.addEventListener('click', () => {
+    removeButton.addEventListener('click', (event) => {
+      event.stopPropagation();
       const updatedWishlist = readWishlist().filter((savedProduct) => savedProduct.id !== product.id);
 
       saveWishlist(updatedWishlist);
@@ -254,13 +292,28 @@ const renderWishlistPage = (wishlist) => {
       renderWishlistPage(updatedWishlist);
     });
 
-    card.append(image, removeButton, title);
+    if (product.url) {
+      const imageLink = document.createElement('a');
+      const titleLink = document.createElement('a');
+
+      imageLink.href = product.url;
+      imageLink.setAttribute('aria-label', `View ${product.name}`);
+      titleLink.href = product.url;
+      titleLink.textContent = product.name;
+      title.replaceChildren(titleLink);
+      imageLink.append(image);
+      card.append(imageLink, removeButton, title);
+    } else {
+      card.append(image, removeButton, title);
+    }
     grid.append(card);
   });
 };
 
-document.querySelectorAll('.heart').forEach((button) => {
-  button.addEventListener('click', () => {
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.heart');
+
+  if (button) {
     const product = getWishlistProduct(button);
 
     if (!product) {
@@ -277,7 +330,7 @@ document.querySelectorAll('.heart').forEach((button) => {
     updateWishlistCount(updatedWishlist);
     updateWishlistButtons(updatedWishlist);
     renderWishlistPage(updatedWishlist);
-  });
+  }
 });
 
 const initialWishlist = readWishlist();
@@ -339,54 +392,509 @@ document.querySelector('.menu-toggle')?.addEventListener('click', () => {
   document.querySelector('.main-nav').classList.toggle('mobile-open');
 });
 
+const selectedCategoryStorageKey = 'mahalakshmi-selected-category';
 
+const readSelectedCategoryKey = () => {
+  try {
+    return window.localStorage.getItem(selectedCategoryStorageKey);
+  } catch (error) {
+    console.error('Unable to read the selected category from browser storage.', error);
+    return null;
+  }
+};
 
+const saveSelectedCategoryKey = (categoryKey) => {
+  try {
+    window.localStorage.setItem(selectedCategoryStorageKey, categoryKey);
+  } catch (error) {
+    console.error('Unable to save the selected category to browser storage.', error);
+  }
+};
 
+const clearSelectedCategoryKey = () => {
+  try {
+    window.localStorage.removeItem(selectedCategoryStorageKey);
+  } catch (error) {
+    console.error('Unable to clear the selected category from browser storage.', error);
+  }
+};
 
-document.addEventListener('DOMContentLoaded', function () {
+const updateSelectedCategoryNavigation = (categoryKey) => {
+  const categoryData = document.querySelector('#navigation-category-data');
 
-    const categoryLinks = document.querySelectorAll('.category-links a');
-    const tabPanes = document.querySelectorAll('#products .tab-content .tab-pane');
+  if (!categoryData) {
+    return false;
+  }
 
-    categoryLinks.forEach(function (link) {
+  try {
+    const categories = JSON.parse(categoryData.textContent);
+    const category = categories.find((option) => option.key === categoryKey);
 
-        link.addEventListener('click', function (event) {
-            event.preventDefault();
+    if (!category) {
+      return false;
+    }
 
-            const targetId = this.getAttribute('href');
-            const targetPane = document.querySelector(targetId);
-
-            if (!targetPane || !targetPane.classList.contains('tab-pane')) {
-                return;
-            }
-
-            // Remove active from ALL category links
-            categoryLinks.forEach(function (item) {
-                item.classList.remove('active');
-                item.setAttribute('aria-selected', 'false');
-            });
-
-            // Add active only to the clicked link
-            this.classList.add('active');
-            this.setAttribute('aria-selected', 'true');
-
-            // Remove active from ALL product tabs
-            tabPanes.forEach(function (pane) {
-                pane.classList.remove('active', 'show');
-                pane.style.display = 'none';
-            });
-
-            // Show only the selected product tab
-            targetPane.classList.add('active', 'show');
-            targetPane.style.display = 'block';
-        });
-
+    document.querySelectorAll('[data-nav-collections]').forEach((link) => {
+      link.href = category.collection_url;
     });
 
-    const initialCategoryLink = Array.from(categoryLinks).find(function (link) {
-        return link.getAttribute('href') === window.location.hash;
+    document.querySelectorAll('[data-nav-categories]').forEach((link) => {
+      link.href = category.categories_url;
     });
 
-    initialCategoryLink?.click();
+    return true;
+  } catch (error) {
+    console.error('Unable to update the selected category navigation.', error);
+    return false;
+  }
+};
 
+const initializeSelectedCategoryNavigation = () => {
+  const pageCategoryKey = document.querySelector('[data-selected-category-key]')?.dataset.selectedCategoryKey;
+  const categoryKey = pageCategoryKey || readSelectedCategoryKey();
+
+  if (categoryKey && !updateSelectedCategoryNavigation(categoryKey)) {
+    clearSelectedCategoryKey();
+    return;
+  }
+
+  if (pageCategoryKey) {
+    saveSelectedCategoryKey(pageCategoryKey);
+  }
+
+  const switcher = document.querySelector('[data-category-switcher]');
+
+  switcher?.querySelectorAll('[data-category-switch-option]').forEach((option) => {
+    const isActive = option.dataset.categorySwitchOption === categoryKey;
+
+    option.classList.toggle('is-active', isActive);
+    option.setAttribute('aria-pressed', String(isActive));
+  });
+
+  if (!switcher || document.querySelector('#category-experience-data')) {
+    return;
+  }
+
+  switcher.addEventListener('click', (event) => {
+    const option = event.target.closest('[data-category-switch-option]');
+    const nextCategoryKey = option?.dataset.categorySwitchOption;
+
+    if (!nextCategoryKey || !option.dataset.categoryDestination) {
+      return;
+    }
+
+    saveSelectedCategoryKey(nextCategoryKey);
+    updateSelectedCategoryNavigation(nextCategoryKey);
+
+    switcher.querySelectorAll('[data-category-switch-option]').forEach((switcherOption) => {
+      const isActive = switcherOption === option;
+
+      switcherOption.classList.toggle('is-active', isActive);
+      switcherOption.setAttribute('aria-pressed', String(isActive));
+    });
+
+    recordStorefrontActivity(option.dataset.categorySelectionEndpoint);
+    window.location.assign(option.dataset.categoryDestination);
+  });
+};
+
+const initializeCategoryExperience = () => {
+  const categoryData = document.querySelector('#category-experience-data');
+  const shell = document.querySelector('[data-category-experience-shell]');
+  const content = document.querySelector('[data-category-experience-content]');
+
+  if (!categoryData || !shell || !content) {
+    return;
+  }
+
+  let categories;
+
+  try {
+    categories = JSON.parse(categoryData.textContent);
+  } catch (error) {
+    console.error('Unable to read category options.', error);
+    return;
+  }
+
+  if (!Array.isArray(categories) || categories.length === 0) {
+    return;
+  }
+
+  const selector = document.querySelector('[data-category-selector]');
+  const selectorError = document.querySelector('[data-category-selector-error]');
+  const loader = shell.querySelector('[data-category-loader]');
+  const loaderTitle = shell.querySelector('[data-category-loader-title]');
+  const loaderMessage = shell.querySelector('[data-category-loader-message]');
+  const loadError = shell.querySelector('[data-category-load-error]');
+  const switcher = document.querySelector('[data-category-switcher]');
+  const switcherOptions = switcher?.querySelectorAll('[data-category-switch-option]') || [];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let activeCategoryKey = null;
+  let activeRequest = null;
+  let requestSequence = 0;
+
+  const getCategory = (key) => categories.find((category) => category.key === key);
+
+  const showSelector = () => {
+    if (!selector?.open) {
+      if (typeof selector?.showModal === 'function') {
+        selector.showModal();
+      } else {
+        selector?.setAttribute('open', '');
+      }
+    }
+
+    document.body.classList.add('category-selector-open');
+  };
+
+  const closeSelector = () => {
+    if (selector?.open && typeof selector.close === 'function') {
+      selector.close();
+    } else {
+      selector?.removeAttribute('open');
+    }
+
+    document.body.classList.remove('category-selector-open');
+  };
+
+  const setLoading = (isLoading, category) => {
+    shell.classList.toggle('is-loading', isLoading);
+    content.setAttribute('aria-busy', String(isLoading));
+
+    if (loader) {
+      loader.hidden = !isLoading;
+      loader.setAttribute('aria-hidden', String(!isLoading));
+    }
+
+    if (category && isLoading) {
+      loaderTitle.textContent = `Opening ${category.name}`;
+      loaderMessage.textContent = `Curating the best of ${category.name} for you…`;
+    }
+
+    selector?.querySelectorAll('[data-select-category]').forEach((button) => {
+      button.disabled = isLoading;
+    });
+  };
+
+  const updateHero = (category) => {
+    const hero = document.querySelector('.hero');
+    const eyebrow = hero?.querySelector('[data-category-hero-eyebrow]');
+    const title = hero?.querySelector('[data-category-hero-title]');
+    const description = hero?.querySelector('[data-category-hero-description]');
+
+    hero?.setAttribute('data-category-theme', category.theme);
+
+    if (eyebrow) {
+      eyebrow.textContent = `EXPLORE ${category.name.toLocaleUpperCase()}`;
+    }
+
+    if (title) {
+      title.textContent = `${category.name}, styled for you.`;
+    }
+
+    if (description) {
+      description.textContent = category.description;
+    }
+  };
+
+  const updateSwitcher = () => {
+    if (!switcher || !getCategory(activeCategoryKey) || categories.length < 2) {
+      if (switcher) {
+        switcher.hidden = true;
+      }
+      return;
+    }
+
+    switcher.hidden = false;
+    switcherOptions.forEach((option) => {
+      const isActive = option.dataset.categorySwitchOption === activeCategoryKey;
+
+      option.classList.toggle('is-active', isActive);
+      option.setAttribute('aria-pressed', String(isActive));
+    });
+  };
+
+  const applyProductEntrance = () => {
+    content.querySelectorAll('.product-card').forEach((card, index) => {
+      card.style.setProperty('--stagger-index', Math.min(index, 10));
+      card.classList.add('category-product-enter');
+    });
+
+    updateWishlistButtons(readWishlist());
+  };
+
+  const applySubcategoryFilter = (subcategoryKey, updateLocation = true) => {
+    const filterButtons = content.querySelectorAll('[data-subcategory-filter]');
+    const productCards = content.querySelectorAll('[data-subcategory-key]');
+    const emptyState = content.querySelector('[data-category-empty]');
+    const selectedFilter = Array.from(filterButtons).find((button) => button.dataset.subcategoryFilter === subcategoryKey);
+    const normalizedKey = selectedFilter ? subcategoryKey : 'all';
+    let visibleProducts = 0;
+
+    filterButtons.forEach((button) => {
+      const isActive = button.dataset.subcategoryFilter === normalizedKey;
+      button.classList.toggle('active', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+
+    productCards.forEach((card) => {
+      const isVisible = normalizedKey === 'all' || card.dataset.subcategoryKey === normalizedKey;
+      card.hidden = !isVisible;
+      visibleProducts += isVisible ? 1 : 0;
+    });
+
+    if (emptyState) {
+      emptyState.hidden = visibleProducts > 0;
+    }
+
+    if (updateLocation && activeCategoryKey) {
+      const hash = normalizedKey === 'all'
+        ? `#category-${activeCategoryKey}`
+        : `#subcategory-${activeCategoryKey}--${normalizedKey}`;
+      window.history.replaceState(null, '', hash);
+    }
+  };
+
+  const parseCategoryHash = (hash) => {
+    if (hash.startsWith('#category-')) {
+      return { categoryKey: hash.slice('#category-'.length), subcategoryKey: 'all' };
+    }
+
+    if (hash.startsWith('#subcategory-')) {
+      const [categoryKey, subcategoryKey] = hash.slice('#subcategory-'.length).split('--');
+      return { categoryKey, subcategoryKey: subcategoryKey || 'all' };
+    }
+
+    return { categoryKey: null, subcategoryKey: 'all' };
+  };
+
+  const loadCategory = async (categoryKey, subcategoryKey = 'all') => {
+    const category = getCategory(categoryKey);
+
+    if (!category) {
+      showSelector();
+      return;
+    }
+
+    activeRequest?.abort();
+    activeRequest = new AbortController();
+    const currentRequest = ++requestSequence;
+
+    if (selectorError) {
+      selectorError.hidden = true;
+    }
+    if (loadError) {
+      loadError.hidden = true;
+    }
+
+    setLoading(true, category);
+    content.classList.add('is-changing');
+
+    try {
+      const response = await fetch(category.endpoint, {
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        signal: activeRequest.signal
+      });
+
+      if (!response.ok) {
+        throw new Error(`Category request failed with status ${response.status}`);
+      }
+
+      const payload = await response.json();
+
+      if (currentRequest !== requestSequence) {
+        return;
+      }
+
+      if (!reduceMotion.matches) {
+        await new Promise((resolve) => window.setTimeout(resolve, 140));
+      }
+
+      content.innerHTML = payload.html;
+      activeCategoryKey = category.key;
+      saveSelectedCategoryKey(category.key);
+      updateHero(category);
+      updateSwitcher();
+      updateSelectedCategoryNavigation(category.key);
+      applyProductEntrance();
+      applySubcategoryFilter(subcategoryKey);
+      closeSelector();
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        return;
+      }
+
+      console.error('Unable to switch category.', error);
+      const message = `We could not open ${category.name} right now. Please try again.`;
+
+      if (selector?.open && selectorError) {
+        selectorError.textContent = message;
+        selectorError.hidden = false;
+      } else if (loadError) {
+        loadError.textContent = message;
+        loadError.hidden = false;
+      }
+
+      if (!activeCategoryKey) {
+        showSelector();
+      }
+    } finally {
+      if (currentRequest === requestSequence) {
+        setLoading(false, category);
+        content.classList.remove('is-changing');
+      }
+    }
+  };
+
+  selector?.addEventListener('cancel', (event) => event.preventDefault());
+  selector?.querySelectorAll('[data-select-category]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const category = getCategory(button.dataset.selectCategory);
+
+      if (category?.selection_endpoint) {
+        recordStorefrontActivity(category.selection_endpoint);
+      }
+
+      loadCategory(button.dataset.selectCategory);
+    });
+  });
+
+  switcher?.addEventListener('click', (event) => {
+    const option = event.target.closest('[data-category-switch-option]');
+    const nextCategoryKey = option?.dataset.categorySwitchOption;
+
+    if (nextCategoryKey && nextCategoryKey !== activeCategoryKey) {
+      const category = getCategory(nextCategoryKey);
+
+      if (category?.selection_endpoint) {
+        recordStorefrontActivity(category.selection_endpoint);
+      }
+
+      loadCategory(nextCategoryKey);
+    }
+  });
+
+  content.addEventListener('click', (event) => {
+    const filter = event.target.closest('[data-subcategory-filter]');
+
+    if (filter) {
+      applySubcategoryFilter(filter.dataset.subcategoryFilter);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href*="#category-"], a[href*="#subcategory-"]');
+
+    if (!link) {
+      return;
+    }
+
+    const destination = new URL(link.href, window.location.href);
+
+    if (destination.origin !== window.location.origin || destination.pathname !== window.location.pathname) {
+      return;
+    }
+
+    const requested = parseCategoryHash(destination.hash);
+
+    if (!getCategory(requested.categoryKey)) {
+      return;
+    }
+
+    event.preventDefault();
+    document.body.classList.remove('is-leaving');
+    loadCategory(requested.categoryKey, requested.subcategoryKey);
+    document.querySelector('#products')?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  });
+
+  const requested = parseCategoryHash(window.location.hash);
+  const savedCategoryKey = readSelectedCategoryKey();
+
+  if (getCategory(requested.categoryKey)) {
+    loadCategory(requested.categoryKey, requested.subcategoryKey);
+  } else if (getCategory(savedCategoryKey)) {
+    loadCategory(savedCategoryKey);
+  } else {
+    if (savedCategoryKey) {
+      clearSelectedCategoryKey();
+    }
+    showSelector();
+  }
+};
+
+const initializeCollectionCategorySelection = () => {
+  const catalog = document.querySelector('[data-collection-catalog]');
+
+  if (!catalog) {
+    return;
+  }
+
+  const selectedCategoryKey = catalog.dataset.selectedCategoryKey;
+  const savedCategoryKey = readSelectedCategoryKey();
+
+  if (!selectedCategoryKey && savedCategoryKey && catalog.dataset.collectionsUrl) {
+    const destination = new URL(catalog.dataset.collectionsUrl, window.location.origin);
+
+    destination.searchParams.set('category', savedCategoryKey);
+    window.location.replace(destination.toString());
+  }
+};
+
+const initializeCategoryDirectorySelection = () => {
+  const directory = document.querySelector('[data-category-directory]');
+
+  if (!directory) {
+    return;
+  }
+
+  const selectedCategoryKey = directory.dataset.selectedCategoryKey;
+  const savedCategoryKey = readSelectedCategoryKey();
+
+  if (!selectedCategoryKey && savedCategoryKey && directory.dataset.categoriesUrl) {
+    const destination = new URL(directory.dataset.categoriesUrl, window.location.origin);
+
+    destination.searchParams.set('category', savedCategoryKey);
+    window.location.replace(destination.toString());
+  }
+};
+
+document.addEventListener('DOMContentLoaded', initializeSelectedCategoryNavigation);
+document.addEventListener('DOMContentLoaded', initializeCategoryExperience);
+document.addEventListener('DOMContentLoaded', initializeCollectionCategorySelection);
+document.addEventListener('DOMContentLoaded', initializeCategoryDirectorySelection);
+
+const recordStorefrontActivity = (notificationUrl) => {
+  if (!notificationUrl) {
+    return;
+  }
+
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+  if (!csrfToken) {
+    return;
+  }
+
+  const payload = new FormData();
+  payload.append('_token', csrfToken);
+
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(notificationUrl, payload);
+    return;
+  }
+
+  fetch(notificationUrl, {
+    method: 'POST',
+    body: payload,
+    credentials: 'same-origin',
+    keepalive: true,
+  }).catch(() => {});
+};
+
+document.addEventListener('click', (event) => {
+  const enquiryLink = event.target.closest('[data-whatsapp-enquiry]');
+
+  recordStorefrontActivity(enquiryLink?.dataset.notificationUrl);
 });

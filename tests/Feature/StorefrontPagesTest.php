@@ -49,7 +49,7 @@ it('uses the locally stored meadow video for the home hero', function () {
         ->assertSee('storage/videos/hero-meadow.mp4');
 });
 
-it('renders active marketplace products in the all and category tabs', function () {
+it('offers active marketplace categories without preloading mixed products', function () {
     $category = Category::query()->create([
         'name' => 'Demo Festive Wear',
         'status' => 'active',
@@ -84,10 +84,9 @@ it('renders active marketplace products in the all and category tabs', function 
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Demo Celebration Set')
         ->assertSee('Demo Festive Wear')
-        ->assertSee('id="category-'.$category->id.'"', false)
-        ->assertSee('₹1,499')
+        ->assertSee('data-select-category="demo-festive-wear"', false)
+        ->assertDontSee('Demo Celebration Set')
         ->assertDontSee('Hidden Draft Product')
         ->assertDontSee('Hidden Marketplace Product');
 })->uses(LazilyRefreshDatabase::class);
@@ -99,6 +98,9 @@ it('provides a wishlist page and links to it from the shared storefront header',
         ->assertSee('data-wishlist-page', false)
         ->assertSee('data-wishlist-empty', false)
         ->assertSee('data-wishlist-grid', false)
+        ->assertSee('class="wish is-active"', false)
+        ->assertSee('aria-current="page"', false)
+        ->assertDontSee('data-selected-new-arrivals-menu', false)
         ->assertSee(route('wishlist.index'), false);
 });
 
