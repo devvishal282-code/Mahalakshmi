@@ -14,7 +14,7 @@
 <body class="admin-login-page">
     <main class="admin-login-card">
         <img src="{{ asset('/images/logo_final.png') }}" alt="Mahalakshmi" class="admin-login-logo">
-        <p class="eyebrow">MAHALAKSHMI ADMINISTRATION</p>
+        <p class="eyebrow">MAHALAXMI ADMINISTRATION</p>
         <h1>Admin Login</h1>
         <p class="admin-login-intro">Sign in with your administrator account to continue.</p>
 

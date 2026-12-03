@@ -157,19 +157,19 @@ class StorefrontController extends Controller
         $presentation = match (true) {
             Str::contains($name, ['jewellery', 'jwellery', 'jewelry', 'jewel']) => [
                 'description' => 'Discover luminous pieces crafted to make everyday moments and celebrations feel extraordinary.',
-                'image' => 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1100&q=88',
+                'image' => asset('images/storefront/category-jewellery.jpg'),
                 'icon' => 'fa-gem',
                 'theme' => 'gold',
             ],
             Str::contains($name, ['dress', 'wear', 'kurta', 'saree', 'fashion']) => [
                 'description' => 'Explore graceful silhouettes, rich textures and statement styles designed for every beautiful occasion.',
-                'image' => 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1100&q=88',
+                'image' => asset('storage/videos/hero thumbai.png'),
                 'icon' => 'fa-shirt',
                 'theme' => 'rose',
             ],
             default => [
                 'description' => 'Explore a considered collection of beautiful pieces selected for your most memorable moments.',
-                'image' => 'https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=1100&q=88',
+                'image' => asset('images/storefront/look-soft-textures.jpg'),
                 'icon' => 'fa-wand-magic-sparkles',
                 'theme' => 'wine',
             ],

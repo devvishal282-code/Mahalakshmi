@@ -4,7 +4,7 @@
 
 @section('content')
 <main class="collections-index">
-    <p class="eyebrow collection-page-eyebrow">DISCOVER MAHALAKSHMI</p>
+    <p class="eyebrow collection-page-eyebrow">DISCOVER MAHALAXMI</p>
     <h1 class="festive-page-title">Collections</h1>
     <p class="collection-page-description">Explore every available product from the category you selected.</p>
 
@@ -28,7 +28,7 @@
         </div>
     </section>
 
-    <section class="curated-collections" aria-labelledby="curated-collections-title">
+    {{-- <section class="curated-collections" aria-labelledby="curated-collections-title">
         <p class="eyebrow collection-page-eyebrow">EXPLORE MORE</p>
         <h2 id="curated-collections-title">Curated Collections</h2>
         <div class="collections-index-grid" aria-label="Curated collections">
@@ -48,6 +48,6 @@
                 <p>No collections are available right now.</p>
             @endforelse
         </div>
-    </section>
+    </section> --}}
 </main>
 @endsection

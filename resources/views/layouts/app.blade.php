@@ -15,7 +15,7 @@
 </head>
 
 <body>
-    <div class="announcement"><span>MAHALAKSHMI • THE ART OF LIVING BEAUTIFULLY</span><span>•</span><span>Complimentary shipping across India</span><span>•</span><span>Made for every celebration</span></div>
+    <div class="announcement"><span>MAHALAXMI • THE ART OF LIVING BEAUTIFULLY</span><span>•</span><span>Complimentary shipping across India</span><span>•</span><span>Made for every celebration</span></div>
 
     <header class="site-header">
         <a class="brand" href="{{ route('home') }}" aria-label="Mahalakshmi home">
@@ -36,20 +36,32 @@
                 <span>Wishlist</span>
             </a>
             @if ($navigationCategoryData->count() > 1)
-                <div class="category-switcher" data-category-switcher role="group" aria-label="Choose shopping category">
-                    @foreach ($navigationCategoryData as $navigationCategoryOption)
-                        <button
-                            class="category-switcher-option"
-                            type="button"
-                            data-category-switch-option="{{ $navigationCategoryOption['key'] }}"
-                            data-category-selection-endpoint="{{ $navigationCategoryOption['selection_endpoint'] }}"
-                            data-category-destination="{{ $navigationCategoryOption['categories_url'] }}"
-                            aria-pressed="false"
-                        >
-                            <i class="fa-solid {{ $navigationCategoryOption['icon'] }}" aria-hidden="true"></i>
-                            <span>{{ $navigationCategoryOption['name'] }}</span>
+                <div class="category-switcher-guide" data-category-switcher-guide>
+                    <div class="category-switcher" data-category-switcher role="group" aria-label="Choose shopping category">
+                        @foreach ($navigationCategoryData as $navigationCategoryOption)
+                            <button
+                                class="category-switcher-option"
+                                type="button"
+                                data-category-switch-option="{{ $navigationCategoryOption['key'] }}"
+                                data-category-selection-endpoint="{{ $navigationCategoryOption['selection_endpoint'] }}"
+                                data-category-destination="{{ $navigationCategoryOption['categories_url'] }}"
+                                aria-pressed="false"
+                            >
+                                <i class="fa-solid {{ $navigationCategoryOption['icon'] }}" aria-hidden="true"></i>
+                                <span>{{ $navigationCategoryOption['name'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <aside class="category-switcher-tip" data-category-switcher-tip role="status" hidden>
+                        <button class="category-switcher-tip-close" type="button" data-category-switcher-tip-dismiss aria-label="Close category switcher tip">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                         </button>
-                    @endforeach
+                        <i class="fa-solid fa-wand-magic-sparkles category-switcher-tip-icon" aria-hidden="true"></i>
+                        <strong>Switch anytime</strong>
+                        <p>Yahan se category switch karke uske products kabhi bhi explore kar sakte hain.</p>
+                        <button class="category-switcher-tip-action" type="button" data-category-switcher-tip-dismiss>Got it</button>
+                    </aside>
                 </div>
             @endif
         </div>

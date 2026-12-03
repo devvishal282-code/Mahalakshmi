@@ -1,6 +1,6 @@
 <main class="store-info-page">
     <header class="store-info-heading">
-        <p class="eyebrow">MAHALAKSHMI • THE ART OF LIVING BEAUTIFULLY</p>
+        <p class="eyebrow">MAHALAXMI • THE ART OF LIVING BEAUTIFULLY</p>
         <h1>{{ $title }}</h1>
         <p>{{ $intro }}</p>
     </header>

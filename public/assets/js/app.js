@@ -165,6 +165,32 @@ const isSafeProductUrl = (value) => {
   return new URL(value, window.location.origin).origin === window.location.origin;
 };
 
+const legacyWishlistImageReplacements = new Map([
+  ['photo-1594633312681-425c7b97ccd1', '/images/storefront/festive-pink.jpg'],
+  ['photo-1585488434455-71d9f9322d7c', '/images/storefront/look-soft-textures.jpg'],
+  ['photo-1614252369475-531eba835eb1', '/images/storefront/graceful-silhouette.jpg'],
+  ['photo-1610030469983-98e550d6193c', '/storage/videos/hero thumbai.png'],
+  ['photo-1610652492500-ded49ceeb378', '/images/storefront/look-blooming-ivory.jpg'],
+  ['photo-1581044777550-4cfa60707c03', '/images/storefront/look-soft-textures.jpg'],
+  ['photo-1605763240000-7e93b172d754', '/images/storefront/look-modern-heirloom.jpg'],
+  ['photo-1599643478518-a784e5dc4c8f', '/images/storefront/category-jewellery.jpg']
+]);
+
+const localizeWishlistImage = (value) => {
+  if (!isSafeWebUrl(value)) {
+    return null;
+  }
+
+  const imageUrl = new URL(value, window.location.origin);
+  const replacement = [...legacyWishlistImageReplacements].find(([photoId]) => imageUrl.pathname.includes(photoId));
+
+  if (replacement) {
+    return new URL(replacement[1], window.location.origin).href;
+  }
+
+  return imageUrl.origin === window.location.origin ? imageUrl.href : null;
+};
+
 const readWishlist = () => {
   try {
     const storedWishlist = JSON.parse(window.localStorage.getItem(wishlistStorageKey) || '[]');
@@ -178,12 +204,12 @@ const readWishlist = () => {
       && typeof product.id === 'string'
       && typeof product.name === 'string'
       && typeof product.image === 'string'
-      && isSafeWebUrl(product.image)
+      && localizeWishlistImage(product.image) !== null
       && (typeof product.url === 'undefined' || isSafeProductUrl(product.url))
     )).map((product) => ({
       id: product.id,
       name: product.name,
-      image: product.image,
+      image: localizeWishlistImage(product.image),
       alt: typeof product.alt === 'string' ? product.alt : product.name,
       url: isSafeProductUrl(product.url) ? product.url : null
     }));
@@ -261,28 +287,45 @@ const renderWishlistPage = (wishlist) => {
 
   wishlist.forEach((product) => {
     const card = document.createElement('article');
+    const media = document.createElement('div');
     const image = document.createElement('img');
+    const savedBadge = document.createElement('span');
+    const savedBadgeIcon = document.createElement('i');
+    const content = document.createElement('div');
+    const kicker = document.createElement('p');
+    const kickerIcon = document.createElement('i');
     const title = document.createElement('h2');
     const removeButton = document.createElement('button');
-    const icon = document.createElement('i');
+    const removeIcon = document.createElement('i');
 
-    card.className = 'festive-product-card';
+    card.className = 'festive-product-card wishlist-product-card';
     card.dataset.productId = product.id;
     card.dataset.productName = product.name;
     card.dataset.productImage = product.image;
     if (product.url) {
       card.dataset.productUrl = product.url;
     }
+    media.className = 'wishlist-card-media';
     image.src = product.image;
     image.alt = product.alt;
+    image.loading = 'lazy';
+    savedBadge.className = 'wishlist-card-badge';
+    savedBadgeIcon.className = 'fa-solid fa-wand-magic-sparkles';
+    savedBadgeIcon.setAttribute('aria-hidden', 'true');
+    savedBadge.append(savedBadgeIcon, document.createTextNode(' Saved style'));
+    content.className = 'wishlist-card-content';
+    kicker.className = 'wishlist-card-kicker';
+    kickerIcon.className = 'fa-regular fa-heart';
+    kickerIcon.setAttribute('aria-hidden', 'true');
+    kicker.append(kickerIcon, document.createTextNode(' Your favourite'));
     title.textContent = product.name;
     removeButton.type = 'button';
-    removeButton.className = 'festive-wishlist heart wishlist-added';
+    removeButton.className = 'wishlist-card-remove heart wishlist-added';
     removeButton.setAttribute('aria-label', `Remove ${product.name} from wishlist`);
     removeButton.setAttribute('aria-pressed', 'true');
-    icon.className = 'fa-solid fa-heart';
-    icon.setAttribute('aria-hidden', 'true');
-    removeButton.append(icon, document.createTextNode(' Remove'));
+    removeIcon.className = 'fa-solid fa-heart';
+    removeIcon.setAttribute('aria-hidden', 'true');
+    removeButton.append(removeIcon, document.createTextNode(' Remove'));
     removeButton.addEventListener('click', (event) => {
       event.stopPropagation();
       const updatedWishlist = readWishlist().filter((savedProduct) => savedProduct.id !== product.id);
@@ -295,17 +338,32 @@ const renderWishlistPage = (wishlist) => {
     if (product.url) {
       const imageLink = document.createElement('a');
       const titleLink = document.createElement('a');
+      const viewLink = document.createElement('a');
+      const viewIcon = document.createElement('i');
 
+      imageLink.className = 'wishlist-card-image-link';
       imageLink.href = product.url;
       imageLink.setAttribute('aria-label', `View ${product.name}`);
       titleLink.href = product.url;
       titleLink.textContent = product.name;
+      viewLink.className = 'wishlist-card-view';
+      viewLink.href = product.url;
+      viewLink.append(document.createTextNode('View details'), viewIcon);
+      viewIcon.className = 'fa-solid fa-arrow-right';
+      viewIcon.setAttribute('aria-hidden', 'true');
       title.replaceChildren(titleLink);
       imageLink.append(image);
-      card.append(imageLink, removeButton, title);
+      media.append(imageLink, savedBadge, removeButton);
+      content.append(kicker, title, viewLink);
     } else {
-      card.append(image, removeButton, title);
+      const savedNote = document.createElement('p');
+
+      savedNote.className = 'wishlist-card-saved-note';
+      savedNote.textContent = 'Saved for later';
+      media.append(image, savedBadge, removeButton);
+      content.append(kicker, title, savedNote);
     }
+    card.append(media, content);
     grid.append(card);
   });
 };
@@ -393,6 +451,7 @@ document.querySelector('.menu-toggle')?.addEventListener('click', () => {
 });
 
 const selectedCategoryStorageKey = 'mahalakshmi-selected-category';
+const categorySwitcherTipStorageKey = 'mahalakshmi-category-switcher-tip-seen';
 
 const readSelectedCategoryKey = () => {
   try {
@@ -417,6 +476,48 @@ const clearSelectedCategoryKey = () => {
   } catch (error) {
     console.error('Unable to clear the selected category from browser storage.', error);
   }
+};
+
+const hasSeenCategorySwitcherTip = () => {
+  try {
+    return window.localStorage.getItem(categorySwitcherTipStorageKey) === 'true';
+  } catch (error) {
+    console.error('Unable to read the category switcher tip state.', error);
+    return false;
+  }
+};
+
+const rememberCategorySwitcherTip = () => {
+  try {
+    window.localStorage.setItem(categorySwitcherTipStorageKey, 'true');
+  } catch (error) {
+    console.error('Unable to save the category switcher tip state.', error);
+  }
+};
+
+const showCategorySwitcherTip = () => {
+  const guide = document.querySelector('[data-category-switcher-guide]');
+  const tip = guide?.querySelector('[data-category-switcher-tip]');
+
+  if (!guide || !tip || hasSeenCategorySwitcherTip()) {
+    return;
+  }
+
+  const dismissTip = () => {
+    rememberCategorySwitcherTip();
+    guide.classList.remove('is-guided');
+    tip.classList.remove('is-visible');
+    window.setTimeout(() => {
+      tip.hidden = true;
+    }, 180);
+  };
+
+  guide.classList.add('is-guided');
+  tip.hidden = false;
+  window.requestAnimationFrame(() => tip.classList.add('is-visible'));
+  tip.querySelectorAll('[data-category-switcher-tip-dismiss]').forEach((button) => {
+    button.addEventListener('click', dismissTip, { once: true });
+  });
 };
 
 const updateSelectedCategoryNavigation = (categoryKey) => {
@@ -668,7 +769,7 @@ const initializeCategoryExperience = () => {
     return { categoryKey: null, subcategoryKey: 'all' };
   };
 
-  const loadCategory = async (categoryKey, subcategoryKey = 'all') => {
+  const loadCategory = async (categoryKey, subcategoryKey = 'all', showSwitcherTipAfterLoad = false) => {
     const category = getCategory(categoryKey);
 
     if (!category) {
@@ -722,6 +823,10 @@ const initializeCategoryExperience = () => {
       applyProductEntrance();
       applySubcategoryFilter(subcategoryKey);
       closeSelector();
+
+      if (showSwitcherTipAfterLoad) {
+        window.setTimeout(showCategorySwitcherTip, reduceMotion.matches ? 0 : 260);
+      }
     } catch (error) {
       if (error.name === 'AbortError') {
         return;
@@ -758,7 +863,7 @@ const initializeCategoryExperience = () => {
         recordStorefrontActivity(category.selection_endpoint);
       }
 
-      loadCategory(button.dataset.selectCategory);
+      loadCategory(button.dataset.selectCategory, 'all', true);
     });
   });
 

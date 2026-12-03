@@ -8,7 +8,7 @@
         <div class="category-selector-panel">
             <div class="category-selector-heading">
                 <span class="category-selector-mark" aria-hidden="true"><i class="fa-solid fa-sparkles"></i></span>
-                <p class="eyebrow">YOUR MAHALAKSHMI EXPERIENCE</p>
+                <p class="eyebrow">YOUR MAHALAXMI EXPERIENCE</p>
                 <h2 id="category-selector-title">What would you love to explore?</h2>
                 <p id="category-selector-description">Choose a collection to shape your shopping experience. You can switch anytime.</p>
             </div>
@@ -38,11 +38,11 @@
 
 <main id="home">
     <section class="hero" aria-label="Festive collection">
-        <video class="hero-video" muted loop playsinline preload="none" data-deferred-autoplay poster="https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=1800&q=85" aria-label="Woman walking in a meadow">
+        <video class="hero-video" muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/hero thumbai.png') }}" aria-label="Woman walking in a meadow">
             <source data-src="{{ asset('storage/videos/hero-meadow.mp4') }}" type="video/mp4" />
         </video>
         <div class="hero-copy">
-            <p data-category-hero-eyebrow>MAHALAKSHMI • THE ART OF LIVING BEAUTIFULLY</p>
+            <p data-category-hero-eyebrow>MAHALAXMI • THE ART OF LIVING BEAUTIFULLY</p>
             <h1 data-category-hero-title>Elegance in Every Detail.</h1>
             <p data-category-hero-description>Discover timeless ethnic fashion, exquisite jewellery, and beautiful décor crafted to celebrate every special moment.</p>
             <a class="button filled" href="{{ route('collections.index') }}">Shop now <i class="fa-solid fa-arrow-right"></i></a>
@@ -74,34 +74,34 @@
         </div>
         <div class="look-strip" id="lookStrip">
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="https://images.unsplash.com/photo-1610652492500-ded49ceeb378?auto=format&fit=crop&w=650&q=80">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/look-blooming-ivory.jpg') }}">
                     <source data-src="https://cdn.coverr.co/videos/coverr-woman-wearing-a-white-dress-5197/1080p.mp4" type="video/mp4">
                 </video>
                 <span>Blooming ivory</span>
             </article>
 
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=650&q=80">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/look-soft-textures.jpg') }}">
                     <source data-src="https://cdn.coverr.co/videos/coverr-woman-walking-in-a-field-469/360p.mp4" type="video/mp4">
                 </video>
                 <span>Soft textures</span>
             </article>
 
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="https://images.unsplash.com/photo-1605763240000-7e93b172d754?auto=format&fit=crop&w=650&q=80">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/look-modern-heirloom.jpg') }}">
                     <source data-src="https://cdn.coverr.co/videos/coverr-woman-wearing-a-white-dress-5197/1080p.mp4" type="video/mp4">
                 </video>
                 <span>Modern heirloom</span>
             </article>
 
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=650&q=80">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/festive-pink.jpg') }}">
                     <source data-src="https://cdn.coverr.co/videos/coverr-woman-walking-in-a-field-469/360p.mp4" type="video/mp4">
                 </video>
                 <span>Afterglow</span>
             </article>
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=650&q=80">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/festive-pink.jpg') }}">
                     <source data-src="https://cdn.coverr.co/videos/coverr-woman-walking-in-a-field-469/360p.mp4" type="video/mp4">
                 </video>
                 <span>Afterglow</span>
@@ -155,7 +155,7 @@
         </div>
     </section>
 
-    <section class="editorial wrap reveal"><img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1800&q=85" alt="Woman in elegant printed clothing" />
+    <section class="editorial wrap reveal"><img src="{{ asset('storage/videos/hero thumbai.png') }}" alt="Woman wearing an ivory embroidered outfit and traditional jewellery" />
         <div>
             <p class="eyebrow">GET 30% OFF</p>
             <h2>Deal of the<br />week</h2><a class="button filled" href="{{ route('collections.index') }}">Shop now</a>

@@ -1,13 +1,13 @@
 <main class="festive-page">
-    <p class="eyebrow collection-page-eyebrow">MAHALAKSHMI COLLECTIONS</p>
+    <p class="eyebrow collection-page-eyebrow">MAHALAXMI COLLECTIONS</p>
     <h1 class="festive-page-title">{{ $title }}</h1>
     <p class="collection-page-description">{{ $description }}</p>
 
     @php($images = [
-        ['src' => 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=85', 'alt' => 'Elegant Indian outfit in a warm festive tone'],
-        ['src' => 'https://images.unsplash.com/photo-1585488434455-71d9f9322d7c?auto=format&fit=crop&w=700&q=85', 'alt' => 'Detailed Indian outfit in a rich jewel tone'],
-        ['src' => 'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=700&q=85', 'alt' => 'Contemporary Indian outfit with a graceful silhouette'],
-        ['src' => 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=85', 'alt' => 'Printed Indian outfit for a special occasion'],
+        ['src' => asset('images/storefront/festive-pink.jpg'), 'alt' => 'Elegant Indian outfit in a warm festive tone'],
+        ['src' => asset('images/storefront/look-soft-textures.jpg'), 'alt' => 'Detailed Indian outfit with soft textures'],
+        ['src' => asset('images/storefront/graceful-silhouette.jpg'), 'alt' => 'Contemporary Indian outfit with a graceful silhouette'],
+        ['src' => asset('storage/videos/hero thumbai.png'), 'alt' => 'Ivory embroidered outfit with traditional jewellery'],
     ])
     <section class="festive-product-grid" aria-label="{{ $title }} collection">
         @foreach ($products as $index => $product)

@@ -87,6 +87,10 @@ class CollectionController extends Controller
             return $imagePath;
         }
 
+        if (Str::startsWith($imagePath, 'images/')) {
+            return asset($imagePath);
+        }
+
         return asset('storage/'.$imagePath);
     }
 

@@ -4,7 +4,7 @@
 
 @section('content')
 <main class="festive-page">
-    <p class="eyebrow collection-page-eyebrow">MAHALAKSHMI COLLECTIONS</p>
+    <p class="eyebrow collection-page-eyebrow">MAHALAXMI COLLECTIONS</p>
     <h1 class="festive-page-title">{{ $collection->title }}</h1>
     <p class="collection-page-description">{{ $collection->description }}</p>
 
