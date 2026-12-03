@@ -19,6 +19,14 @@
 </head>
 
 <body class="admin-layout-page">
+    @php
+        $isAdminDashboard = request()->routeIs('admin');
+        $isProductsActive = request()->routeIs('admin.products.*');
+        $isCategoriesActive = request()->routeIs('admin.categories.*');
+        $isSubcategoriesActive = request()->routeIs('admin.subcategories.*');
+        $isCollectionsActive = request()->routeIs('admin.collections.*');
+        $isMastersActive = $isProductsActive || $isCategoriesActive || $isSubcategoriesActive || $isCollectionsActive;
+    @endphp
     <header class="admin-header">
         <nav class="admin-navbar" aria-label="Admin navigation">
             <a class="admin-brand" href="{{ route('admin') }}" aria-label="Mahalakshmi admin dashboard">
@@ -26,14 +34,14 @@
             </a>
 
             <div class="admin-nav-links">
-                <a class="admin-nav-link" href="{{ route('admin') }}">
+                <a @class(['admin-nav-link', 'is-active' => $isAdminDashboard]) href="{{ route('admin') }}" @if ($isAdminDashboard) aria-current="page" @endif>
                     <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M3 13h8V3H3v10Zm0 8h8v-4H3v4Zm10 0h8V11h-8v10Zm0-18v4h8V3h-8Z" />
                         </svg>
                     <span>Dashboard</span>
                 </a>
                 <div class="admin-nav-dropdown">
-                    <a class="admin-nav-link" href="{{ route('admin') }}">
+                    <button @class(['admin-nav-link', 'admin-nav-dropdown-toggle', 'is-active' => $isMastersActive]) type="button" aria-expanded="false" aria-haspopup="true">
                         <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M3 13h8V3H3v10Zm0 8h8v-4H3v4Zm10 0h8V11h-8v10Zm0-18v4h8V3h-8Z" />
                         </svg>
@@ -41,27 +49,27 @@
                         <svg class="admin-nav-chevron" viewBox="0 0 12 8" aria-hidden="true">
                             <path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" />
                         </svg>
-                    </a>
+                    </button>
                     <div class="admin-dropdown-menu">
-                        <a href="{{ route('admin.products.index') }}">
+                        <a @class(['is-active' => $isProductsActive]) href="{{ route('admin.products.index') }}" @if ($isProductsActive) aria-current="page" @endif>
                             <svg class="admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM13 10h8v11h-8V10ZM3 13h8v8H3v-8Z" />
                             </svg>
                             <span>Product</span>
                         </a>
-                        <a href="{{ route('admin.categories.index') }}">
+                        <a @class(['is-active' => $isCategoriesActive]) href="{{ route('admin.categories.index') }}" @if ($isCategoriesActive) aria-current="page" @endif>
                             <svg class="admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM13 10h8v11h-8V10ZM3 13h8v8H3v-8Z" />
                             </svg>
                             <span>Category</span>
                         </a>
-                        <a href="{{ route('admin.subcategories.index') }}">
+                        <a @class(['is-active' => $isSubcategoriesActive]) href="{{ route('admin.subcategories.index') }}" @if ($isSubcategoriesActive) aria-current="page" @endif>
                             <svg class="admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M6 5h12M6 12h12M6 19h12M4 5h.01M4 12h.01M4 19h.01" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
                             </svg>
                             <span>Subcategory</span>
                         </a>
-                        <a href="{{ route('admin.collections.index') }}">
+                        <a @class(['is-active' => $isCollectionsActive]) href="{{ route('admin.collections.index') }}" @if ($isCollectionsActive) aria-current="page" @endif>
                             <svg class="admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 4h18v16H3zM7 8h10M7 12h10M7 16h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" />
                             </svg>
@@ -216,10 +224,34 @@
     @stack('scripts')
     <script>
         const profileDropdown = document.querySelector('.admin-profile-dropdown');
+        const masterDropdown = document.querySelector('.admin-nav-dropdown');
+        const masterDropdownToggle = masterDropdown?.querySelector('.admin-nav-dropdown-toggle');
+
+        const closeMasterDropdown = () => {
+            masterDropdown?.classList.remove('is-open');
+            masterDropdownToggle?.setAttribute('aria-expanded', 'false');
+        };
+
+        masterDropdownToggle?.addEventListener('click', () => {
+            const isOpen = masterDropdown?.classList.toggle('is-open') ?? false;
+
+            masterDropdownToggle.setAttribute('aria-expanded', String(isOpen));
+        });
 
         document.addEventListener('click', (event) => {
             if (profileDropdown?.open && !profileDropdown.contains(event.target)) {
                 profileDropdown.open = false;
+            }
+
+            if (masterDropdown?.classList.contains('is-open') && !masterDropdown.contains(event.target)) {
+                closeMasterDropdown();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeMasterDropdown();
+                masterDropdownToggle?.focus();
             }
         });
 

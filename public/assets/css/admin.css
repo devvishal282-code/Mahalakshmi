@@ -86,6 +86,12 @@
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.admin-nav-dropdown-toggle {
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+}
+
 .admin-nav-icon {
     width: 17px;
     height: 17px;
@@ -105,11 +111,18 @@
 }
 
 .admin-nav-dropdown:hover > .admin-nav-link > .admin-nav-chevron,
-.admin-nav-dropdown:focus-within > .admin-nav-link > .admin-nav-chevron {
+.admin-nav-dropdown:focus-within > .admin-nav-link > .admin-nav-chevron,
+.admin-nav-dropdown.is-open > .admin-nav-link > .admin-nav-chevron {
     transform: rotate(180deg);
 }
 
 .admin-nav-link:hover {
+    background: #e8f7ed;
+    color: #008f49;
+}
+
+.admin-nav-link.is-active,
+.admin-nav-dropdown.is-open > .admin-nav-link {
     background: #e8f7ed;
     color: #008f49;
 }
@@ -127,7 +140,8 @@
     box-shadow: 0 10px 28px rgba(20, 54, 35, 0.14);
 }
 
-.admin-nav-dropdown:focus-within > .admin-dropdown-menu {
+.admin-nav-dropdown:focus-within > .admin-dropdown-menu,
+.admin-nav-dropdown.is-open > .admin-dropdown-menu {
     display: block;
 }
 
@@ -157,6 +171,12 @@
 .admin-dropdown-menu a:hover {
     background: #e8f7ed;
     color: #008f49;
+}
+
+.admin-dropdown-menu a.is-active {
+    background: #e8f7ed;
+    color: #008f49;
+    font-weight: 700;
 }
 
 .admin-profile-dropdown {

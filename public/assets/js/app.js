@@ -165,6 +165,16 @@ const isSafeProductUrl = (value) => {
   return new URL(value, window.location.origin).origin === window.location.origin;
 };
 
+const loopbackHosts = new Set(['localhost', '127.0.0.1', '0.0.0.0', '[::1]']);
+
+const isEquivalentLoopbackUrl = (url) => {
+  const currentUrl = new URL(window.location.href);
+
+  return loopbackHosts.has(url.hostname)
+    && loopbackHosts.has(currentUrl.hostname)
+    && url.port === currentUrl.port;
+};
+
 const legacyWishlistImageReplacements = new Map([
   ['photo-1594633312681-425c7b97ccd1', '/images/storefront/festive-pink.jpg'],
   ['photo-1585488434455-71d9f9322d7c', '/images/storefront/look-soft-textures.jpg'],
@@ -186,6 +196,10 @@ const localizeWishlistImage = (value) => {
 
   if (replacement) {
     return new URL(replacement[1], window.location.origin).href;
+  }
+
+  if (isEquivalentLoopbackUrl(imageUrl)) {
+    return new URL(`${imageUrl.pathname}${imageUrl.search}`, window.location.origin).href;
   }
 
   return imageUrl.origin === window.location.origin ? imageUrl.href : null;
