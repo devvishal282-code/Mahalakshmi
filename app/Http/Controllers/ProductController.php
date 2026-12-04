@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProductRequest;
 use App\Models\Category;
-use App\Models\Collection;
 use App\Models\Product;
 use App\Models\Subcategory;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -37,7 +36,7 @@ class ProductController extends Controller
         $search = trim($request->string('search.value')->toString());
 
         $query = Product::query()
-            ->with(['category:id,name', 'subcategory:id,name', 'collections:id,title', 'primaryImage']);
+            ->with(['category:id,name', 'subcategory:id,name', 'primaryImage']);
         $totalRecords = (clone $query)->count();
 
         if ($search !== '') {
@@ -54,9 +53,6 @@ class ProductController extends Controller
                     })
                     ->orWhereHas('subcategory', function ($subcategoryQuery) use ($search): void {
                         $subcategoryQuery->where('name', 'LIKE', "%{$search}%");
-                    })
-                    ->orWhereHas('collections', function ($collectionQuery) use ($search): void {
-                        $collectionQuery->where('title', 'LIKE', "%{$search}%");
                     });
             });
         }
@@ -118,7 +114,6 @@ class ProductController extends Controller
                 'name' => $product->name,
                 'category_name' => $product->category?->name ?? 'Uncategorized',
                 'subcategory_name' => $product->subcategory?->name ?? '—',
-                'collection_names' => $product->collections->pluck('title')->implode(', '),
                 'description' => $product->description,
                 'price' => $product->price,
                 'stock_quantity' => $product->stock_quantity,
@@ -163,9 +158,7 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validated();
-        $collectionIds = array_values(array_filter($validated['collection_ids'] ?? []));
         $productData = Arr::except($validated, [
-            'collection_ids',
             'product_images',
             'removed_image_ids',
             'primary_image',
@@ -180,9 +173,8 @@ class ProductController extends Controller
 
             $primaryIndex = (int) Str::after((string) $validated['primary_image'], 'new:');
 
-            DB::transaction(function () use ($productData, $collectionIds, $storedPaths, $primaryIndex): void {
+            DB::transaction(function () use ($productData, $storedPaths, $primaryIndex): void {
                 $product = Product::create($productData);
-                $product->collections()->sync($collectionIds);
 
                 foreach ($storedPaths as $index => $imagePath) {
                     $product->images()->create([
@@ -215,10 +207,8 @@ class ProductController extends Controller
     public function update(StoreProductRequest $request, Product $product): JsonResponse|RedirectResponse
     {
         $validated = $request->validated();
-        $collectionIds = array_values(array_filter($validated['collection_ids'] ?? []));
         $removedImageIds = array_map('intval', $validated['removed_image_ids'] ?? []);
         $productData = Arr::except($validated, [
-            'collection_ids',
             'product_images',
             'removed_image_ids',
             'primary_image',
@@ -232,7 +222,7 @@ class ProductController extends Controller
                 $newPaths[] = $this->storeProductImage($image);
             }
 
-            DB::transaction(function () use ($product, $productData, $collectionIds, $removedImageIds, $newPaths, $validated, &$removedPaths): void {
+            DB::transaction(function () use ($product, $productData, $removedImageIds, $newPaths, $validated, &$removedPaths): void {
                 $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
                 $removedImages = $lockedProduct->images()->whereKey($removedImageIds)->get();
                 $removedPaths = $removedImages->pluck('image_path')->all();
@@ -262,7 +252,6 @@ class ProductController extends Controller
                     ...$productData,
                     'image_path' => $primaryImage->image_path,
                 ]);
-                $lockedProduct->collections()->sync($collectionIds);
             });
         } catch (Throwable $exception) {
             $this->deleteProductImages($newPaths);
@@ -308,9 +297,7 @@ class ProductController extends Controller
         $viewData = [
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             'subcategories' => Subcategory::query()->orderBy('name')->get(['id', 'category_id', 'name', 'status']),
-            'collections' => Collection::query()->orderBy('sort_order')->orderBy('title')->get(['id', 'title', 'status']),
             'product' => $product,
-            'selectedCollectionIds' => $product ? $product->collections()->pluck('collections.id')->all() : [],
             'productImages' => $product?->images ?? collect(),
         ];
 

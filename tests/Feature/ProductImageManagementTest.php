@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Category;
-use App\Models\Collection;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\User;
@@ -30,14 +29,9 @@ it('requires a valid primary image when creating a product', function () {
     $this->assertDatabaseMissing('products', ['name' => 'Primary Required Set']);
 });
 
-it('stores multiple local images with one primary image and multiple collections', function () {
+it('stores multiple local images with one primary image', function () {
     Storage::fake('public');
     $admin = User::factory()->create(['is_admin' => true]);
-    $collections = collect([
-        Collection::create(['title' => 'Festive', 'slug' => 'festive', 'description' => 'Festive collection', 'image_path' => 'collections/festive.jpg', 'route_name' => 'collections.festive-favorites']),
-        Collection::create(['title' => 'Wedding', 'slug' => 'wedding', 'description' => 'Wedding collection', 'image_path' => 'collections/wedding.jpg', 'route_name' => 'collections.wedding-edit']),
-    ]);
-
     $this->actingAs($admin)
         ->postJson(route('admin.products.store'), [
             'name' => 'Rose Celebration Set',
@@ -45,7 +39,6 @@ it('stores multiple local images with one primary image and multiple collections
             'stock_quantity' => 4,
             'status' => 'active',
             'show_marketplace' => true,
-            'collection_ids' => $collections->modelKeys(),
             'product_images' => [
                 UploadedFile::fake()->image('front.jpg'),
                 UploadedFile::fake()->image('detail.webp'),
@@ -59,7 +52,6 @@ it('stores multiple local images with one primary image and multiple collections
 
     expect($images)->toHaveCount(2)
         ->and($images->where('is_primary', true))->toHaveCount(1)
-        ->and($product->collections()->count())->toBe(2)
         ->and($product->image_path)->toBe($images->firstWhere('is_primary', true)->image_path);
 
     $images->each(fn (ProductImage $image) => Storage::disk('public')->assertExists($image->image_path));

@@ -24,8 +24,7 @@
         $isProductsActive = request()->routeIs('admin.products.*');
         $isCategoriesActive = request()->routeIs('admin.categories.*');
         $isSubcategoriesActive = request()->routeIs('admin.subcategories.*');
-        $isCollectionsActive = request()->routeIs('admin.collections.*');
-        $isMastersActive = $isProductsActive || $isCategoriesActive || $isSubcategoriesActive || $isCollectionsActive;
+        $isMastersActive = $isProductsActive || $isCategoriesActive || $isSubcategoriesActive;
     @endphp
     <header class="admin-header">
         <nav class="admin-navbar" aria-label="Admin navigation">
@@ -68,12 +67,6 @@
                                 <path d="M6 5h12M6 12h12M6 19h12M4 5h.01M4 12h.01M4 19h.01" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
                             </svg>
                             <span>Subcategory</span>
-                        </a>
-                        <a @class(['is-active' => $isCollectionsActive]) href="{{ route('admin.collections.index') }}" @if ($isCollectionsActive) aria-current="page" @endif>
-                            <svg class="admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M3 4h18v16H3zM7 8h10M7 12h10M7 16h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" />
-                            </svg>
-                            <span>Collection</span>
                         </a>
                     </div>
                 </div>

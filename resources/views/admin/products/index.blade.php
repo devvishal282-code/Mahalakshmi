@@ -4,7 +4,6 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.dataTables.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
 @endpush
 
 @section('content')
@@ -31,7 +30,6 @@
                             <th>Product</th>
                             <th>Category</th>
                             <th>Subcategory</th>
-                            <th>Collections</th>
                             <th>Description</th>
                             <th>Price</th>
                             <th>Stock</th>
@@ -62,7 +60,6 @@
 
 @push('scripts')
     <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     @include('admin.products._form-scripts')
     <script>
         
@@ -100,12 +97,6 @@
                     name: 'subcategory_name',
                     orderable: true,
                     searchable: true,
-                    render: $.fn.dataTable.render.text()
-                },
-                {
-                    data: 'collection_names',
-                    name: 'collection_names',
-                    orderable: false,
                     render: $.fn.dataTable.render.text()
                 },
                 {

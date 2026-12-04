@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AdminCollectionController;
 use App\Http\Controllers\AdminLoginController;
 use App\Http\Controllers\AdminNotificationController;
 use App\Http\Controllers\CategoryController;
@@ -43,13 +42,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureAdmin::class])
     Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/{notification}', [AdminNotificationController::class, 'show'])->name('notifications.show');
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
-
-    Route::get('/collections', [AdminCollectionController::class, 'index'])->name('collections.index');
-    Route::get('/collections/data', [AdminCollectionController::class, 'data'])->name('collections.data');
-    Route::get('/collections/create', [AdminCollectionController::class, 'create'])->name('collections.create');
-    Route::post('/collections', [AdminCollectionController::class, 'store'])->name('collections.store');
-    Route::get('/collections/{collection}/edit', [AdminCollectionController::class, 'edit'])->name('collections.edit');
-    Route::put('/collections/{collection}', [AdminCollectionController::class, 'update'])->name('collections.update');
 
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/categories/data', [CategoryController::class, 'data'])->name('categories.data');

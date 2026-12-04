@@ -50,18 +50,6 @@
                 </div>
 
                 <div class="admin-product-field admin-product-field-full">
-                    <label for="collection_ids">Collections</label>
-                    <select id="collection_ids" class="admin-product-collections-select" name="collection_ids[]" multiple data-placeholder="Search and select collections">
-                        @foreach ($collections as $collection)
-                            <option value="{{ $collection->id }}" @selected(in_array($collection->id, old('collection_ids', $selectedCollectionIds)))>
-                                {{ $collection->title }}{{ $collection->status === 'draft' ? ' (Draft)' : '' }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <small class="admin-product-image-hint">Choose one or more collections. Start typing to search.</small>
-                </div>
-
-                <div class="admin-product-field admin-product-field-full">
                     <label for="description">Description</label>
                     <textarea id="description" name="description" rows="4">{{ old('description', $product?->description) }}</textarea>
                 </div>

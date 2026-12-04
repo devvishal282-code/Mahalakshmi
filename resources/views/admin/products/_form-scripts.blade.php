@@ -8,16 +8,6 @@
 
         form.dataset.productFormReady = 'true';
 
-        var collectionsSelect = $(form).find('.admin-product-collections-select');
-        if (collectionsSelect.length && $.fn.select2) {
-            collectionsSelect.select2({
-                width: '100%',
-                placeholder: collectionsSelect.data('placeholder'),
-                closeOnSelect: false,
-                dropdownParent: $(form).closest('dialog').length ? $(form).closest('dialog') : $(document.body)
-            });
-        }
-
         var categorySelect = form.querySelector('#category_id');
         var subcategorySelect = form.querySelector('#subcategory_id');
         var initiallySelectedSubcategory = subcategorySelect?.value || '';

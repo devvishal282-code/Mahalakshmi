@@ -41,7 +41,7 @@
         </div>
     </section>
 
-    <dialog id="subcategory-modal" class="admin-product-modal" aria-labelledby="subcategory-modal-title">
+    <dialog id="subcategory-modal" class="admin-product-modal admin-product-modal--compact" aria-labelledby="subcategory-modal-title">
         <div class="admin-product-modal-panel">
             <div class="admin-product-modal-header">
                 <h2 id="subcategory-modal-title">Subcategory</h2>

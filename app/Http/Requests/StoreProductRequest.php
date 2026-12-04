@@ -20,8 +20,6 @@ class StoreProductRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
             'subcategory_id' => ['nullable', 'integer', Rule::exists('subcategories', 'id')->whereNull('deleted_at')],
-            'collection_ids' => ['sometimes', 'array'],
-            'collection_ids.*' => ['nullable', 'integer', 'distinct', Rule::exists('collections', 'id')],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
