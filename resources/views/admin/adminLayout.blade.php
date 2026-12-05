@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin | Mahalakshmi')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,7 +82,11 @@
                 </a>
             </div>
 
-            <details class="admin-notification-dropdown{{ $unreadAdminNotificationCount > 0 ? ' has-unread' : '' }}">
+            <div class="admin-navbar-actions">
+                <details
+                    class="admin-notification-dropdown{{ $unreadAdminNotificationCount > 0 ? ' has-unread' : '' }}"
+                    data-read-url="{{ route('admin.notifications.read-all') }}"
+                >
                 <summary class="admin-notification-button" aria-label="Open notifications">
                     <i class="fa-regular fa-bell" aria-hidden="true"></i>
                     <span class="visually-hidden">Notifications</span>
@@ -136,17 +141,10 @@
                             <p class="admin-notification-empty">No notifications yet.</p>
                         @endif
                     </div>
-
-                    @if ($unreadAdminNotificationCount > 0)
-                        <form method="POST" action="{{ route('admin.notifications.read-all') }}">
-                            @csrf
-                            <button type="submit" class="admin-notification-read-all">Mark all as read</button>
-                        </form>
-                    @endif
                 </div>
-            </details>
+                </details>
 
-            <details class="admin-profile-dropdown">
+                <details class="admin-profile-dropdown">
                 <summary class="admin-profile-button" aria-label="Open profile menu">
                     <span class="admin-profile-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                     <span class="admin-profile-details">
@@ -174,7 +172,8 @@
                         </button>
                     </form>
                 </div>
-            </details>
+                </details>
+            </div>
         </nav>
     </header>
 
@@ -217,8 +216,46 @@
     @stack('scripts')
     <script>
         const profileDropdown = document.querySelector('.admin-profile-dropdown');
+        const notificationDropdown = document.querySelector('.admin-notification-dropdown');
         const masterDropdown = document.querySelector('.admin-nav-dropdown');
         const masterDropdownToggle = masterDropdown?.querySelector('.admin-nav-dropdown-toggle');
+        let isMarkingNotificationsAsRead = false;
+        let notificationsWereMarkedAsRead = !notificationDropdown?.classList.contains('has-unread');
+
+        notificationDropdown?.addEventListener('toggle', async () => {
+            if (!notificationDropdown.open || notificationsWereMarkedAsRead || isMarkingNotificationsAsRead) {
+                return;
+            }
+
+            isMarkingNotificationsAsRead = true;
+
+            try {
+                const response = await fetch(notificationDropdown.dataset.readUrl, {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Notification update failed with status ${response.status}`);
+                }
+
+                notificationsWereMarkedAsRead = true;
+                notificationDropdown.classList.remove('has-unread');
+                notificationDropdown.querySelector('.admin-notification-count')?.remove();
+                notificationDropdown.querySelector('.admin-notification-menu-heading small').textContent = 'All caught up';
+                notificationDropdown.querySelectorAll('.admin-notification-preview.is-unread')
+                    .forEach((notification) => notification.classList.remove('is-unread'));
+            } catch (error) {
+                console.error('Notifications could not be marked as read.', error);
+            } finally {
+                isMarkingNotificationsAsRead = false;
+            }
+        });
 
         const closeMasterDropdown = () => {
             masterDropdown?.classList.remove('is-open');

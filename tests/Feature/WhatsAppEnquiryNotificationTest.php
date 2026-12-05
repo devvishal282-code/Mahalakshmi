@@ -63,6 +63,8 @@ it('groups notifications by date and provides a paginated load more response', f
         ->assertSee('Today')
         ->assertSee('Yesterday')
         ->assertSee('data-notification-load-more', false)
+        ->assertSee('data-read-url', false)
+        ->assertDontSee('Mark all as read')
         ->assertDontSee('Older notification');
 
     $this->actingAs($admin)
@@ -120,7 +122,7 @@ it('marks notifications as read for an authenticated admin', function () {
     expect($notification->fresh()->read_at)->not->toBeNull();
 });
 
-it('marks every unread notification as read for an authenticated admin', function () {
+it('marks every unread notification as read when the dropdown requests it', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $unreadNotification = AdminNotification::query()->create([
         'type' => 'whatsapp_enquiry',
@@ -135,8 +137,9 @@ it('marks every unread notification as read for an authenticated admin', functio
     ]);
 
     $this->actingAs($admin)
-        ->post(route('admin.notifications.read-all'))
-        ->assertRedirectToRoute('admin.notifications.index');
+        ->postJson(route('admin.notifications.read-all'))
+        ->assertOk()
+        ->assertJsonPath('message', 'Notifications marked as read.');
 
     expect($unreadNotification->fresh()->read_at)->not->toBeNull();
     expect($readNotification->fresh()->read_at)->not->toBeNull();

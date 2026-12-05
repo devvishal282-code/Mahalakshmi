@@ -7,7 +7,11 @@ use App\Http\Requests\ResetAdminPasswordRequest;
 use App\Http\Requests\SendAdminPasswordResetOtpRequest;
 use App\Http\Requests\VerifyAdminPasswordResetOtpRequest;
 use App\Mail\AdminPasswordResetOtpMail;
+use App\Models\AdminNotification;
 use App\Models\AdminPasswordResetOtp;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Subcategory;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +28,33 @@ class AdminLoginController extends Controller
     public function show(): View
     {
         if (Auth::check() && Auth::user()->is_admin) {
-            return view('admin.index');
+            $totalProducts = Product::query()->count();
+            $liveProducts = Product::query()->visibleInStorefront()->count();
+
+            return view('admin.index', [
+                'dashboardMetrics' => [
+                    'total_products' => $totalProducts,
+                    'live_products' => $liveProducts,
+                    'hidden_products' => max(0, $totalProducts - $liveProducts),
+                    'categories' => Category::query()->count(),
+                    'subcategories' => Subcategory::query()->count(),
+                    'unread_notifications' => AdminNotification::query()->whereNull('read_at')->count(),
+                ],
+                'recentProducts' => Product::query()
+                    ->with('category:id,name')
+                    ->latest()
+                    ->limit(5)
+                    ->get(['id', 'category_id', 'name', 'status', 'show_marketplace', 'created_at']),
+                'categoryBreakdown' => Category::query()
+                    ->withCount([
+                        'products',
+                        'products as live_products_count' => fn ($query) => $query->visibleInStorefront(),
+                    ])
+                    ->orderByDesc('products_count')
+                    ->orderBy('name')
+                    ->limit(5)
+                    ->get(['id', 'name', 'status']),
+            ]);
         }
 
         if (Auth::check()) {

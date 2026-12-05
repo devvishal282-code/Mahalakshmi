@@ -10,12 +10,6 @@
                 <h1 id="admin-notifications-title">Notifications</h1>
                 <p>WhatsApp product enquiries and future store alerts appear here.</p>
             </div>
-            @if ($unreadAdminNotificationCount > 0)
-                <form method="POST" action="{{ route('admin.notifications.read-all') }}">
-                    @csrf
-                    <button class="admin-notifications-read-button" type="submit">Mark all as read</button>
-                </form>
-            @endif
         </div>
 
         <div class="admin-notifications-list" data-notification-groups>

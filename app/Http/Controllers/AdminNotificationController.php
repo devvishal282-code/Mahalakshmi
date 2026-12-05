@@ -27,11 +27,7 @@ class AdminNotificationController extends Controller
             ]);
         }
 
-        $unreadAdminNotificationCount = AdminNotification::query()
-            ->whereNull('read_at')
-            ->count();
-
-        return view('admin.notifications.index', compact('notifications', 'unreadAdminNotificationCount'));
+        return view('admin.notifications.index', compact('notifications'));
     }
 
     public function show(AdminNotification $notification): RedirectResponse
@@ -43,14 +39,14 @@ class AdminNotificationController extends Controller
         return redirect()->route('admin.notifications.index');
     }
 
-    public function markAllAsRead(): RedirectResponse
+    public function markAllAsRead(): JsonResponse
     {
         AdminNotification::query()
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
-        return redirect()
-            ->route('admin.notifications.index')
-            ->with('status', 'All notifications marked as read.');
+        return response()->json([
+            'message' => 'Notifications marked as read.',
+        ]);
     }
 }
