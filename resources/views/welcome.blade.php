@@ -74,37 +74,44 @@
         </div>
         <div class="look-strip" id="lookStrip">
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/look-blooming-ivory.jpg') }}">
-                    <source data-src="https://cdn.coverr.co/videos/coverr-woman-wearing-a-white-dress-5197/1080p.mp4" type="video/mp4">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-1-poster.jpg') }}">
+                    <source data-src="{{ asset('storage/videos/dress-product-1.mp4') }}" type="video/mp4">
                 </video>
-                <span>Blooming ivory</span>
+                <span>Teal Ivory Suit</span>
             </article>
 
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/look-soft-textures.jpg') }}">
-                    <source data-src="https://cdn.coverr.co/videos/coverr-woman-walking-in-a-field-469/360p.mp4" type="video/mp4">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-2-poster.jpg') }}">
+                    <source data-src="{{ asset('storage/videos/dress-product-2.mp4') }}" type="video/mp4">
                 </video>
-                <span>Soft textures</span>
+                <span>Ruby Kurta Set</span>
             </article>
 
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/look-modern-heirloom.jpg') }}">
-                    <source data-src="https://cdn.coverr.co/videos/coverr-woman-wearing-a-white-dress-5197/1080p.mp4" type="video/mp4">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-3-poster.jpg') }}">
+                    <source data-src="{{ asset('storage/videos/dress-product-3.mp4') }}" type="video/mp4">
                 </video>
-                <span>Modern heirloom</span>
+                <span>Sage Embroidered Set</span>
             </article>
 
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/festive-pink.jpg') }}">
-                    <source data-src="https://cdn.coverr.co/videos/coverr-woman-walking-in-a-field-469/360p.mp4" type="video/mp4">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-5-poster.jpg') }}">
+                    <source data-src="{{ asset('storage/videos/dress-product-5.mp4') }}" type="video/mp4">
                 </video>
-                <span>Afterglow</span>
+                <span>Mustard Festive Anarkali</span>
             </article>
             <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/festive-pink.jpg') }}">
-                    <source data-src="https://cdn.coverr.co/videos/coverr-woman-walking-in-a-field-469/360p.mp4" type="video/mp4">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-6-poster.jpg') }}">
+                    <source data-src="{{ asset('storage/videos/dress-product-6.mp4') }}" type="video/mp4">
                 </video>
-                <span>Afterglow</span>
+                <span>Midnight Check Kurta</span>
+            </article>
+
+            <article class="look-card video-card">
+                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-7-poster.jpg') }}">
+                    <source data-src="{{ asset('storage/videos/dress-product-7.mp4') }}" type="video/mp4">
+                </video>
+                <span>Burgundy Embroidered Set</span>
             </article>
         </div>
     </section>
