@@ -15,10 +15,6 @@ class Subcategory extends Model
 {
     use HasEncodedRouteKey, SoftDeletes;
 
-    protected $fillable = [
-        'category_id', 'name', 'status', 'created_at', 'updated_at',
-    ];
-
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

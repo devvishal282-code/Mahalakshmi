@@ -13,10 +13,6 @@ class Category extends Model
 {
     use HasEncodedRouteKey, SoftDeletes;
 
-    protected $fillable = [
-        'name', 'status', 'created_at', 'updated_at',
-    ];
-
     public function subcategories(): HasMany
     {
         return $this->hasMany(Subcategory::class);
