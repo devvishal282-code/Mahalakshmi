@@ -20,7 +20,6 @@ it('requires a valid primary image when creating a product', function () {
             'name' => 'Primary Required Set',
             'price' => '1499.00',
             'stock_quantity' => 2,
-            'status' => 'draft',
             'product_images' => [UploadedFile::fake()->image('front.jpg')],
         ])
         ->assertUnprocessable()
@@ -37,7 +36,6 @@ it('stores multiple local images with one primary image', function () {
             'name' => 'Rose Celebration Set',
             'price' => '2499.00',
             'stock_quantity' => 4,
-            'status' => 'active',
             'show_marketplace' => true,
             'product_images' => [
                 UploadedFile::fake()->image('front.jpg'),
@@ -64,7 +62,6 @@ it('changes the primary image without deleting existing gallery images', functio
         'name' => 'Ivory Set',
         'price' => '1999.00',
         'stock_quantity' => 3,
-        'status' => 'active',
     ]);
     $front = $product->images()->create(['image_path' => 'products/front.jpg', 'is_primary' => true, 'sort_order' => 0]);
     $detail = $product->images()->create(['image_path' => 'products/detail.jpg', 'is_primary' => false, 'sort_order' => 1]);
@@ -76,7 +73,6 @@ it('changes the primary image without deleting existing gallery images', functio
             'name' => $product->name,
             'price' => $product->price,
             'stock_quantity' => $product->stock_quantity,
-            'status' => $product->status,
             'primary_image' => 'existing:'.$detail->id,
         ])
         ->assertOk();
@@ -91,7 +87,7 @@ it('changes the primary image without deleting existing gallery images', functio
 it('deletes all local image files when a product is deleted', function () {
     Storage::fake('public');
     $admin = User::factory()->create(['is_admin' => true]);
-    $product = Product::create(['name' => 'Delete Set', 'price' => 999, 'stock_quantity' => 1, 'status' => 'draft']);
+    $product = Product::create(['name' => 'Delete Set', 'price' => 999, 'stock_quantity' => 1]);
     $image = $product->images()->create(['image_path' => 'products/delete-set.jpg', 'is_primary' => true]);
     Storage::disk('public')->put($image->image_path, 'image');
 
@@ -113,7 +109,6 @@ it('renders a dynamic product gallery and related products', function () {
         'description' => 'A graceful festive suit.',
         'price' => 2499,
         'stock_quantity' => 8,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     $product->images()->create(['image_path' => 'products/lavender-front.jpg', 'is_primary' => true, 'sort_order' => 0]);
@@ -123,7 +118,6 @@ it('renders a dynamic product gallery and related products', function () {
         'name' => 'Related Festive Kurta',
         'price' => 1899,
         'stock_quantity' => 2,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     $related->images()->create(['image_path' => 'products/related.jpg', 'is_primary' => true]);
@@ -144,10 +138,10 @@ it('renders a dynamic product gallery and related products', function () {
         ->assertSee('Enquire on WhatsApp');
 });
 
-it('does not expose draft or marketplace-hidden product pages', function () {
-    $draft = Product::create(['name' => 'Private Draft', 'price' => 500, 'stock_quantity' => 1, 'status' => 'draft', 'show_marketplace' => true]);
-    $hidden = Product::create(['name' => 'Hidden Product', 'price' => 500, 'stock_quantity' => 1, 'status' => 'active', 'show_marketplace' => false]);
+it('exposes marketplace products and hides products excluded from the marketplace', function () {
+    $visible = Product::create(['name' => 'Marketplace Product', 'price' => 500, 'stock_quantity' => 1, 'show_marketplace' => true]);
+    $hidden = Product::create(['name' => 'Hidden Product', 'price' => 500, 'stock_quantity' => 1, 'show_marketplace' => false]);
 
-    $this->get(route('products.show', $draft))->assertNotFound();
+    $this->get(route('products.show', $visible))->assertOk();
     $this->get(route('products.show', $hidden))->assertNotFound();
 });

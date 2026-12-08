@@ -76,7 +76,6 @@ it('returns the category and product count in subcategory data', function () {
         'name' => 'Gold Earrings',
         'price' => 999,
         'stock_quantity' => 2,
-        'status' => 'active',
     ]);
 
     $this->actingAs($admin)
@@ -98,7 +97,6 @@ it('clears product assignments when a subcategory is deleted', function () {
         'name' => 'Cotton Kurti',
         'price' => 1299,
         'stock_quantity' => 1,
-        'status' => 'active',
     ]);
 
     $this->actingAs($admin)

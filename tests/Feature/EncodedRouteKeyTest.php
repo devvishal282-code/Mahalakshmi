@@ -14,7 +14,6 @@ it('uses encoded identifiers for product and category URLs', function () {
         'name' => 'Encoded Product',
         'price' => 999,
         'stock_quantity' => 1,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 

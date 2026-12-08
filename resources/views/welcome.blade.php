@@ -63,6 +63,9 @@
         <div><i class="fa-regular fa-calendar"></i>
             <p><strong>Daily offer</strong><small>Instant discount all 10% off</small></p>
         </div>
+        <div><i class="fa-solid fa-video"></i>
+            <p><strong>Live video shopping</strong><small>See products live on a video call</small></p>
+        </div>
     </section>
 
     <section class="looks wrap reveal" id="shop">

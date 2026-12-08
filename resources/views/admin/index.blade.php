@@ -66,10 +66,10 @@
                                 </div>
                                 <span @class([
                                     'admin-dashboard-badge',
-                                    'is-live' => $product->status === 'active' && $product->show_marketplace,
-                                    'is-hidden' => $product->status !== 'active' || ! $product->show_marketplace,
+                                    'is-live' => $product->show_marketplace,
+                                    'is-hidden' => ! $product->show_marketplace,
                                 ])>
-                                    {{ $product->status === 'active' && $product->show_marketplace ? 'Live' : 'Hidden' }}
+                                    {{ $product->show_marketplace ? 'Live' : 'Hidden' }}
                                 </span>
                             </article>
                         @endforeach

@@ -44,7 +44,7 @@ class AdminLoginController extends Controller
                     ->with('category:id,name')
                     ->latest()
                     ->limit(5)
-                    ->get(['id', 'category_id', 'name', 'status', 'show_marketplace', 'created_at']),
+                    ->get(['id', 'category_id', 'name', 'show_marketplace', 'created_at']),
                 'categoryBreakdown' => Category::query()
                     ->withCount([
                         'products',

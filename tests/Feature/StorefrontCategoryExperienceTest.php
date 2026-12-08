@@ -14,14 +14,12 @@ it('renders the required category selector and navbar switch control', function 
         'category_id' => $dresses->id,
         'name' => 'Celebration Dress',
         'price' => 2499,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     Product::query()->create([
         'category_id' => $jewellery->id,
         'name' => 'Pearl Earrings',
         'price' => 899,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 
@@ -55,7 +53,7 @@ it('renders the required category selector and navbar switch control', function 
         ->assertSee('data-category-switch-option="jwellery"', false);
 });
 
-it('returns only active marketplace products for the requested category', function () {
+it('returns only marketplace products for the requested category', function () {
     $dresses = Category::query()->create(['name' => 'Dresses', 'status' => 'active']);
     $jewellery = Category::query()->create(['name' => 'Jwellery', 'status' => 'active']);
 
@@ -63,21 +61,18 @@ it('returns only active marketplace products for the requested category', functi
         'category_id' => $dresses->id,
         'name' => 'Visible Dress',
         'price' => 2499,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     Product::query()->create([
         'category_id' => $dresses->id,
-        'name' => 'Draft Dress',
+        'name' => 'Hidden Dress',
         'price' => 1999,
-        'status' => 'draft',
-        'show_marketplace' => true,
+        'show_marketplace' => false,
     ]);
     Product::query()->create([
         'category_id' => $jewellery->id,
         'name' => 'Other Category Necklace',
         'price' => 1499,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 
@@ -87,7 +82,7 @@ it('returns only active marketplace products for the requested category', functi
         ->assertJsonPath('category.key', 'dresses')
         ->assertJsonPath('product_count', 1)
         ->assertJsonPath('html', fn (string $html): bool => str_contains($html, 'Visible Dress')
-            && ! str_contains($html, 'Draft Dress')
+            && ! str_contains($html, 'Hidden Dress')
             && ! str_contains($html, 'Other Category Necklace'));
 });
 
@@ -109,7 +104,6 @@ it('does not return products assigned to an inactive subcategory', function () {
         'subcategory_id' => $activeSubcategory->id,
         'name' => 'Visible Gown',
         'price' => 3499,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     Product::query()->create([
@@ -117,7 +111,6 @@ it('does not return products assigned to an inactive subcategory', function () {
         'subcategory_id' => $inactiveSubcategory->id,
         'name' => 'Archived Gown',
         'price' => 2999,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 
@@ -139,7 +132,6 @@ it('returns every product for the selected category on one page', function () {
             'category_id' => $category->id,
             'name' => "Product {$productNumber}",
             'price' => 1000 + $productNumber,
-            'status' => 'active',
             'show_marketplace' => true,
         ]);
         $product->forceFill(['created_at' => now()->subMinutes(12 - $productNumber)])->save();
@@ -172,7 +164,6 @@ it('shows only storefront products from the selected category on the collections
         'subcategory_id' => $gowns->id,
         'name' => 'Evening Gown',
         'price' => 3999,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     Product::query()->create([
@@ -180,14 +171,12 @@ it('shows only storefront products from the selected category on the collections
         'subcategory_id' => $kurtas->id,
         'name' => 'Hidden Kurta',
         'price' => 1999,
-        'status' => 'draft',
-        'show_marketplace' => true,
+        'show_marketplace' => false,
     ]);
     Product::query()->create([
         'category_id' => $jewellery->id,
         'name' => 'Pearl Necklace',
         'price' => 2999,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 
@@ -231,7 +220,6 @@ it('renders image cards only for the selected category subcategories', function 
         'subcategory_id' => $gowns->id,
         'name' => 'Evening Gown',
         'price' => 3999,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     ProductImage::query()->create([
@@ -274,7 +262,6 @@ it('shows matching products on dedicated category and subcategory pages', functi
         'subcategory_id' => $gowns->id,
         'name' => 'Celebration Gown',
         'price' => 3999,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     Product::query()->create([
@@ -282,14 +269,12 @@ it('shows matching products on dedicated category and subcategory pages', functi
         'subcategory_id' => $kurtas->id,
         'name' => 'Silk Kurta',
         'price' => 2499,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
     Product::query()->create([
         'category_id' => $jewellery->id,
         'name' => 'Pearl Necklace',
         'price' => 1899,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 

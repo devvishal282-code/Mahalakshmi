@@ -62,15 +62,13 @@ it('offers active marketplace categories without preloading mixed products', fun
         'price' => 1499,
         'stock_quantity' => 4,
         'image_path' => 'https://example.test/demo.jpg',
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 
     Product::query()->create([
         'category_id' => $category->id,
-        'name' => 'Hidden Draft Product',
+        'name' => 'Second Marketplace Product',
         'price' => 999,
-        'status' => 'draft',
         'show_marketplace' => true,
     ]);
 
@@ -78,7 +76,6 @@ it('offers active marketplace categories without preloading mixed products', fun
         'category_id' => $category->id,
         'name' => 'Hidden Marketplace Product',
         'price' => 1099,
-        'status' => 'active',
         'show_marketplace' => false,
     ]);
 
@@ -87,7 +84,7 @@ it('offers active marketplace categories without preloading mixed products', fun
         ->assertSee('Demo Festive Wear')
         ->assertSee('data-select-category="demo-festive-wear"', false)
         ->assertDontSee('Demo Celebration Set')
-        ->assertDontSee('Hidden Draft Product')
+        ->assertDontSee('Second Marketplace Product')
         ->assertDontSee('Hidden Marketplace Product');
 })->uses(LazilyRefreshDatabase::class);
 

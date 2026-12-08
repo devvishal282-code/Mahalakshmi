@@ -65,7 +65,6 @@ it('shows live catalogue metrics and category progress on the admin dashboard', 
         'name' => 'Live Gown',
         'price' => 1499,
         'stock_quantity' => 3,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 
@@ -74,7 +73,6 @@ it('shows live catalogue metrics and category progress on the admin dashboard', 
         'name' => 'Hidden Kurta',
         'price' => 999,
         'stock_quantity' => 0,
-        'status' => 'draft',
         'show_marketplace' => false,
     ]);
 

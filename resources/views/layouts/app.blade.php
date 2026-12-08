@@ -60,7 +60,7 @@
                         </button>
                         <i class="fa-solid fa-wand-magic-sparkles category-switcher-tip-icon" aria-hidden="true"></i>
                         <strong>Switch anytime</strong>
-                        <p>Yahan se category switch karke uske products kabhi bhi explore kar sakte hain.</p>
+                        <p>You can switch between categories here and explore their products anytime.</p>
                         <button class="category-switcher-tip-action" type="button" data-category-switcher-tip-dismiss>Got it</button>
                     </aside>
                 </div>

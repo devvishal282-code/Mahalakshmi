@@ -270,6 +270,10 @@
         });
 
         document.addEventListener('click', (event) => {
+            if (notificationDropdown?.open && !notificationDropdown.contains(event.target)) {
+                notificationDropdown.open = false;
+            }
+
             if (profileDropdown?.open && !profileDropdown.contains(event.target)) {
                 profileDropdown.open = false;
             }

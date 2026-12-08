@@ -6,11 +6,10 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
-it('records a WhatsApp enquiry for an active marketplace product', function () {
+it('records a WhatsApp enquiry for a marketplace product', function () {
     $product = Product::query()->create([
         'name' => 'Emerald Necklace',
         'price' => 1999,
-        'status' => 'active',
         'show_marketplace' => true,
     ]);
 
@@ -78,7 +77,6 @@ it('returns 404 when a WhatsApp enquiry is submitted for a hidden product', func
     $product = Product::query()->create([
         'name' => 'Private Necklace',
         'price' => 1999,
-        'status' => 'draft',
         'show_marketplace' => false,
     ]);
 

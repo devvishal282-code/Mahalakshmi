@@ -25,7 +25,10 @@ class ProductController extends Controller
 {
     public function index(): View
     {
-        return view('admin.products.index');
+        return view('admin.products.index', [
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'subcategories' => Subcategory::query()->orderBy('name')->get(['id', 'category_id', 'name']),
+        ]);
     }
 
     public function data(Request $request): JsonResponse
@@ -34,17 +37,31 @@ class ProductController extends Controller
         $start = max(0, $request->integer('start', 0));
         $length = min(100, max(1, $request->integer('length', 10)));
         $search = trim($request->string('search.value')->toString());
+        $categoryId = $request->integer('category_id');
+        $subcategoryId = $request->integer('subcategory_id');
+        $marketplace = $request->string('marketplace')->toString();
 
         $query = Product::query()
             ->with(['category:id,name', 'subcategory:id,name', 'primaryImage']);
         $totalRecords = (clone $query)->count();
+
+        if ($categoryId > 0) {
+            $query->where('products.category_id', $categoryId);
+        }
+
+        if ($subcategoryId > 0) {
+            $query->where('products.subcategory_id', $subcategoryId);
+        }
+
+        if (in_array($marketplace, ['0', '1'], true)) {
+            $query->where('products.show_marketplace', $marketplace === '1');
+        }
 
         if ($search !== '') {
             $query->where(function ($productQuery) use ($search): void {
                 $productQuery
                     ->where('products.name', 'LIKE', "%{$search}%")
                     ->orWhere('products.description', 'LIKE', "%{$search}%")
-                    ->orWhere('products.status', 'LIKE', "%{$search}%")
                     ->orWhere('products.price', 'LIKE', "%{$search}%")
                     ->orWhere('products.stock_quantity', 'LIKE', "%{$search}%")
                     ->orWhere('products.image_path', 'LIKE', "%{$search}%")
@@ -67,7 +84,6 @@ class ProductController extends Controller
             'price' => 'products.price',
             'stock_quantity' => 'products.stock_quantity',
             'image_path' => 'products.image_path',
-            'status' => 'products.status',
             'show_marketplace' => 'products.show_marketplace',
         ];
 
@@ -99,7 +115,6 @@ class ProductController extends Controller
                 'products.price',
                 'products.stock_quantity',
                 'products.image_path',
-                'products.status',
                 'products.show_marketplace',
             ]);
 
@@ -119,7 +134,6 @@ class ProductController extends Controller
                 'stock_quantity' => $product->stock_quantity,
                 'image_path' => $product->primaryImage?->image_path,
                 'image_url' => $this->productImagePreviewUrl($product->primaryImage?->image_path),
-                'status' => $product->status,
                 'show_marketplace' => $product->show_marketplace,
                 'actions' => $action,
             ];

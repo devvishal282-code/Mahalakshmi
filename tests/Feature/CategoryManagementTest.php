@@ -57,7 +57,6 @@ it('returns categories and product counts through the DataTables endpoint', func
         'name' => 'Silk Kurta',
         'price' => '2499.99',
         'stock_quantity' => 4,
-        'status' => 'active',
     ]);
 
     $this->actingAs($admin)

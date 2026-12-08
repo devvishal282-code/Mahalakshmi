@@ -98,19 +98,6 @@
                     </div>
                 </div>
 
-                <fieldset class="admin-product-status-field">
-                    <legend>Status <span aria-hidden="true">*</span></legend>
-                    <div class="admin-product-status-options">
-                        <label for="status-draft">
-                            <input id="status-draft" name="status" type="radio" value="draft" required @checked(old('status', $product?->status ?? 'draft') === 'draft')>
-                            Draft
-                        </label>
-                        <label for="status-active">
-                            <input id="status-active" name="status" type="radio" value="active" required @checked(old('status', $product?->status) === 'active')>
-                            Active
-                        </label>
-                    </div>
-                </fieldset>
             </div>
 
             <label class="admin-product-toggle" for="show_marketplace">

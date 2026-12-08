@@ -23,6 +23,41 @@
         </div>
 
         <div class="admin-product-table-card">
+            <div class="admin-product-filters" role="group" aria-label="Filter products">
+                <label class="admin-product-filter" for="product-category-filter">
+                    <span>Category</span>
+                    <select id="product-category-filter">
+                        <option value="">All categories</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+
+                <label class="admin-product-filter" for="product-subcategory-filter">
+                    <span>Subcategory</span>
+                    <select id="product-subcategory-filter">
+                        <option value="">All subcategories</option>
+                        @foreach ($subcategories as $subcategory)
+                            <option value="{{ $subcategory->id }}" data-category-id="{{ $subcategory->category_id }}">
+                                {{ $subcategory->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+
+                <label class="admin-product-filter" for="product-marketplace-filter">
+                    <span>Marketplace</span>
+                    <select id="product-marketplace-filter">
+                        <option value="">All products</option>
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </label>
+
+                <button class="admin-product-filter-reset" id="product-filter-reset" type="button">Clear filters</button>
+            </div>
+
             <div class="admin-product-table-wrapper">
                 <table id="products-table" class="admin-product-table">
                     <thead>
@@ -34,7 +69,6 @@
                             <th>Price</th>
                             <th>Stock</th>
                             <th>Image</th>
-                            <th>Status</th>
                             <th>Marketplace</th>
                             <th>Action</th>
                         </tr>
@@ -76,7 +110,12 @@
 
             ajax: {
                 url: @json(route('admin.products.data')),
-                type: 'GET'
+                type: 'GET',
+                data: function (data) {
+                    data.category_id = $('#product-category-filter').val();
+                    data.subcategory_id = $('#product-subcategory-filter').val();
+                    data.marketplace = $('#product-marketplace-filter').val();
+                }
             },
 
             columns: [
@@ -150,11 +189,6 @@
                     }
                 },
                 {
-                    data: 'status',
-                    name: 'status',
-                    render: $.fn.dataTable.render.text()
-                },
-                {
                     data: 'show_marketplace',
                     name: 'show_marketplace',
                     render: function (value, type) {
@@ -170,6 +204,7 @@
                     name: 'actions',
                     orderable: false,
                     searchable: false,
+                    className: 'text-nowrap',
                     render: function (value) {
                         return value;
                     }
@@ -190,6 +225,59 @@
 
         $(document).ready(function(){
             initProductsTable();
+
+            var productsTable = $('#products-table').DataTable();
+            var categoryFilter = document.getElementById('product-category-filter');
+            var subcategoryFilter = document.getElementById('product-subcategory-filter');
+            var marketplaceFilter = document.getElementById('product-marketplace-filter');
+
+            function updateSubcategoryFilter() {
+                var categoryId = categoryFilter.value;
+                var selectedOptionIsVisible = false;
+
+                Array.from(subcategoryFilter.options).forEach(function (option) {
+                    if (!option.value) {
+                        option.hidden = false;
+                        option.disabled = false;
+                        return;
+                    }
+
+                    var isVisible = !categoryId || option.dataset.categoryId === categoryId;
+                    option.hidden = !isVisible;
+                    option.disabled = !isVisible;
+
+                    if (isVisible && option.value === subcategoryFilter.value) {
+                        selectedOptionIsVisible = true;
+                    }
+                });
+
+                if (subcategoryFilter.value && !selectedOptionIsVisible) {
+                    subcategoryFilter.value = '';
+                }
+            }
+
+            categoryFilter.addEventListener('change', function () {
+                updateSubcategoryFilter();
+                productsTable.ajax.reload();
+            });
+
+            subcategoryFilter.addEventListener('change', function () {
+                productsTable.ajax.reload();
+            });
+
+            marketplaceFilter.addEventListener('change', function () {
+                productsTable.ajax.reload();
+            });
+
+            document.getElementById('product-filter-reset').addEventListener('click', function () {
+                categoryFilter.value = '';
+                subcategoryFilter.value = '';
+                marketplaceFilter.value = '';
+                updateSubcategoryFilter();
+                productsTable.ajax.reload();
+            });
+
+            updateSubcategoryFilter();
 
             var productModal = document.getElementById('product-modal');
             var productModalBody = $('#product-modal-body');

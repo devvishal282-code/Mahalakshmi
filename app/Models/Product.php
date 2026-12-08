@@ -23,7 +23,6 @@ class Product extends Model
         'price',
         'stock_quantity',
         'image_path',
-        'status',
         'show_marketplace',
     ];
 
@@ -38,7 +37,6 @@ class Product extends Model
     public function scopeVisibleInStorefront(Builder $query): Builder
     {
         return $query
-            ->where('products.status', 'active')
             ->where('products.show_marketplace', true)
             ->where(function (Builder $categoryQuery): void {
                 $categoryQuery

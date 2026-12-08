@@ -113,7 +113,6 @@ class DatabaseSeeder extends Seeder
                 ['name' => $productData['name']],
                 array_merge([
                     'category_id' => $category->id,
-                    'status' => 'active',
                     'show_marketplace' => true,
                 ], $productData)
             );

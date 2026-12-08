@@ -9,15 +9,14 @@ class StorefrontProductController extends Controller
 {
     public function show(Product $product): View
     {
-        abort_unless($product->status === 'active' && $product->show_marketplace, 404);
+        abort_unless($product->show_marketplace, 404);
 
         $product->load(['category:id,name', 'subcategory:id,name', 'collections:id,title,route_name', 'images']);
 
         $relatedProducts = Product::query()
             ->with(['category:id,name', 'subcategory:id,name', 'primaryImage'])
             ->whereKeyNot($product->id)
-            ->where('status', 'active')
-            ->where('show_marketplace', true)
+            ->visibleInStorefront()
             ->when(
                 $product->category_id,
                 fn ($query) => $query->where('category_id', $product->category_id)

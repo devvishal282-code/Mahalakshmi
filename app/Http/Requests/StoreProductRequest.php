@@ -29,7 +29,6 @@ class StoreProductRequest extends FormRequest
             'removed_image_ids' => ['sometimes', 'array'],
             'removed_image_ids.*' => ['integer', 'distinct', Rule::exists('product_images', 'id')],
             'primary_image' => ['nullable', 'string', 'max:40', 'regex:/^(existing|new):[0-9]+$/'],
-            'status' => ['required', Rule::in(['draft', 'active'])],
             'show_marketplace' => ['sometimes', 'boolean'],
         ];
     }

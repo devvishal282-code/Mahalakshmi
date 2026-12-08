@@ -10,6 +10,7 @@
     $wishlistId = hash_hmac('sha256', (string) $product->id, config('app.key'));
     $productUrl = route('products.show', $product);
     $whatsAppUrl = 'https://wa.me/919825572454?text='.rawurlencode('Hello, I would like to know more about '.$product->name.'. '.$productUrl);
+    $videoCallUrl = 'https://wa.me/919825572454?text='.rawurlencode('Hello, I would like to see '.$product->name.' on a live video call. '.$productUrl);
 @endphp
 
 <main class="product-detail-page">
@@ -57,11 +58,11 @@
         </div>
 
         <div class="product-detail-summary" data-product-id="{{ $wishlistId }}" data-product-name="{{ $product->name }}" data-product-image="{{ $mainImageUrl }}" data-product-url="{{ $productUrl }}">
-            <p class="product-detail-kicker">{{ $product->collections->first()?->title ?? 'Mahalakshmi Collection' }}</p>
+            <p class="product-detail-kicker">{{ $product->collections->first()?->title ?? 'Mahalaxmi Collection' }}</p>
             <h1 id="product-title">{{ $product->name }}</h1>
             <div class="product-detail-meta">
                 <span class="product-detail-stars" aria-label="Five star product"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span>
-                <span>{{ $product->stock_quantity > 0 ? $product->stock_quantity.' in stock' : 'Out of stock' }}</span>
+                <span>{{ $product->stock_quantity > 0 ? ' in stock' : 'Out of stock' }}</span>
             </div>
             <p class="product-detail-price">₹{{ number_format((float) $product->price, 2) }}</p>
             <p class="product-detail-description">{{ $product->description ?: 'A thoughtfully selected Mahalakshmi piece, made to bring elegance to every occasion.' }}</p>
@@ -88,6 +89,23 @@
                 ><i class="fa-brands fa-whatsapp"></i> Enquire on WhatsApp</a>
                 <button class="product-detail-wishlist heart" type="button" aria-label="Add to wishlist"><i class="fa-regular fa-heart"></i><span>Add to wishlist</span></button>
             </div>
+
+            {{-- <aside class="product-detail-video-call" aria-labelledby="video-call-title">
+                <span class="product-detail-video-call-icon" aria-hidden="true"><i class="fa-solid fa-video"></i></span>
+                <span class="product-detail-video-call-copy">
+                    <small>LIVE VIDEO SHOPPING</small>
+                    <strong id="video-call-title">See this product on a video call</strong>
+                    <span>View its colour, fabric, and details live with our team.</span>
+                </span>
+                <a
+                    class="product-detail-video-call-action"
+                    href="{{ $videoCallUrl }}"
+                    target="_blank"
+                    rel="noopener"
+                    data-whatsapp-enquiry
+                    data-notification-url="{{ route('products.whatsapp-enquiries.store', $product) }}"
+                >Request a video call <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            </aside> --}}
 
             <div class="product-detail-accordions">
                 <details open>
