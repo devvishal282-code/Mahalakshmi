@@ -49,6 +49,21 @@ it('uses the locally stored meadow video for the home hero', function () {
         ->assertSee('storage/videos/hero-meadow.mp4');
 });
 
+it('provides jewellery videos for the category-aware remembered looks section', function () {
+    $response = $this->get(route('home'));
+
+    $response->assertOk()
+        ->assertSee('data-category-look-section', false)
+        ->assertSee('data-jewellery-video=', false)
+        ->assertSee('storage/videos/jewellery-product-1.mp4')
+        ->assertSee('storage/videos/jewellery-product-2.mp4')
+        ->assertSee('storage/videos/jewellery-product-3.mp4')
+        ->assertSee('storage/videos/jewellery-product-4.mp4')
+        ->assertSee('storage/videos/jewellery-product-5.mp4')
+        ->assertSee('storage/videos/jewellery-product-6.mp4')
+        ->assertSee('Temple Bridal Set');
+});
+
 it('offers active marketplace categories without preloading mixed products', function () {
     $category = Category::query()->create([
         'name' => 'Demo Festive Wear',

@@ -37,6 +37,51 @@ if (deferredVideos.length > 0) {
   }
 }
 
+const updateCategoryLooks = (category) => {
+  const section = document.querySelector('[data-category-look-section]');
+
+  if (!section) {
+    return;
+  }
+
+  const lookCategory = category.theme === 'gold' ? 'jewellery' : 'dresses';
+
+  if (section.dataset.activeLookCategory === lookCategory) {
+    return;
+  }
+
+  section.dataset.activeLookCategory = lookCategory;
+  section.querySelectorAll('[data-category-look-card]').forEach((card) => {
+    const title = card.dataset[`${lookCategory}Title`];
+    const videoUrl = card.dataset[`${lookCategory}Video`];
+    const posterUrl = card.dataset[`${lookCategory}Poster`];
+    const video = card.querySelector('video');
+    const source = video?.querySelector('source');
+    const titleElement = card.querySelector('[data-category-look-title]');
+
+    if (!title || !videoUrl || !posterUrl || !video || !source || !titleElement) {
+      return;
+    }
+
+    titleElement.textContent = title;
+    video.poster = posterUrl;
+    video.setAttribute('aria-label', title);
+
+    if (source.hasAttribute('data-src')) {
+      source.dataset.src = videoUrl;
+    } else {
+      source.src = videoUrl;
+    }
+
+    video.load();
+    const playRequest = video.play();
+
+    playRequest?.catch(() => {});
+  });
+
+  section.querySelector('#lookStrip')?.scrollTo({ left: 0, behavior: 'auto' });
+};
+
 const strip = document.querySelector('#lookStrip');
 const previousButton = document.querySelector('.slide-prev');
 const nextButton = document.querySelector('.slide-next');
@@ -832,6 +877,7 @@ const initializeCategoryExperience = () => {
       activeCategoryKey = category.key;
       saveSelectedCategoryKey(category.key);
       updateHero(category);
+      updateCategoryLooks(category);
       updateSwitcher();
       updateSelectedCategoryNavigation(category.key);
       applyProductEntrance();

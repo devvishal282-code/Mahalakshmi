@@ -68,7 +68,26 @@
         </div>
     </section>
 
-    <section class="looks wrap reveal" id="shop">
+    @php
+        $dressLooks = [
+            ['title' => 'Teal Ivory Suit', 'video' => 'dress-product-1.mp4', 'poster' => 'dress-product-1-poster.jpg'],
+            ['title' => 'Ruby Kurta Set', 'video' => 'dress-product-2.mp4', 'poster' => 'dress-product-2-poster.jpg'],
+            ['title' => 'Sage Embroidered Set', 'video' => 'dress-product-3.mp4', 'poster' => 'dress-product-3-poster.jpg'],
+            ['title' => 'Mustard Festive Anarkali', 'video' => 'dress-product-5.mp4', 'poster' => 'dress-product-5-poster.jpg'],
+            ['title' => 'Midnight Check Kurta', 'video' => 'dress-product-6.mp4', 'poster' => 'dress-product-6-poster.jpg'],
+            ['title' => 'Burgundy Embroidered Set', 'video' => 'dress-product-7.mp4', 'poster' => 'dress-product-7-poster.jpg'],
+        ];
+        $jewelleryLooks = [
+            ['title' => 'Golden Heart Pendant', 'video' => 'jewellery-product-1.mp4', 'poster' => 'jewellery-product-1-poster.jpg'],
+            ['title' => 'Floral Heritage Set', 'video' => 'jewellery-product-2.mp4', 'poster' => 'jewellery-product-2-poster.jpg'],
+            ['title' => 'Temple Bridal Set', 'video' => 'jewellery-product-3.mp4', 'poster' => 'jewellery-product-3-poster.jpg'],
+            ['title' => 'Ruby Halo Pendant', 'video' => 'jewellery-product-4.mp4', 'poster' => 'jewellery-product-4-poster.jpg'],
+            ['title' => 'Rose-Gold Statement Set', 'video' => 'jewellery-product-5.mp4', 'poster' => 'jewellery-product-5-poster.jpg'],
+            ['title' => 'Ruby Kundan Set', 'video' => 'jewellery-product-6.mp4', 'poster' => 'jewellery-product-6-poster.jpg'],
+        ];
+    @endphp
+
+    <section class="looks wrap reveal" id="shop" data-category-look-section data-active-look-category="dresses">
         <div class="section-top">
             <div>
                 <p class="eyebrow">NEW STYLE EVERYDAY</p>
@@ -76,46 +95,32 @@
             </div>
         </div>
         <div class="look-strip" id="lookStrip">
-            <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-1-poster.jpg') }}">
-                    <source data-src="{{ asset('storage/videos/dress-product-1.mp4') }}" type="video/mp4">
-                </video>
-                <span>Teal Ivory Suit</span>
-            </article>
-
-            <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-2-poster.jpg') }}">
-                    <source data-src="{{ asset('storage/videos/dress-product-2.mp4') }}" type="video/mp4">
-                </video>
-                <span>Ruby Kurta Set</span>
-            </article>
-
-            <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-3-poster.jpg') }}">
-                    <source data-src="{{ asset('storage/videos/dress-product-3.mp4') }}" type="video/mp4">
-                </video>
-                <span>Sage Embroidered Set</span>
-            </article>
-
-            <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-5-poster.jpg') }}">
-                    <source data-src="{{ asset('storage/videos/dress-product-5.mp4') }}" type="video/mp4">
-                </video>
-                <span>Mustard Festive Anarkali</span>
-            </article>
-            <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-6-poster.jpg') }}">
-                    <source data-src="{{ asset('storage/videos/dress-product-6.mp4') }}" type="video/mp4">
-                </video>
-                <span>Midnight Check Kurta</span>
-            </article>
-
-            <article class="look-card video-card">
-                <video muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/dress-product-7-poster.jpg') }}">
-                    <source data-src="{{ asset('storage/videos/dress-product-7.mp4') }}" type="video/mp4">
-                </video>
-                <span>Burgundy Embroidered Set</span>
-            </article>
+            @foreach ($dressLooks as $index => $dressLook)
+                @php($jewelleryLook = $jewelleryLooks[$index])
+                <article
+                    class="look-card video-card"
+                    data-category-look-card
+                    data-dresses-title="{{ $dressLook['title'] }}"
+                    data-dresses-video="{{ asset('storage/videos/'.$dressLook['video']) }}"
+                    data-dresses-poster="{{ asset('storage/videos/'.$dressLook['poster']) }}"
+                    data-jewellery-title="{{ $jewelleryLook['title'] }}"
+                    data-jewellery-video="{{ asset('storage/videos/'.$jewelleryLook['video']) }}"
+                    data-jewellery-poster="{{ asset('storage/videos/'.$jewelleryLook['poster']) }}"
+                >
+                    <video
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        data-deferred-autoplay
+                        poster="{{ asset('storage/videos/'.$dressLook['poster']) }}"
+                        aria-label="{{ $dressLook['title'] }}"
+                    >
+                        <source data-src="{{ asset('storage/videos/'.$dressLook['video']) }}" type="video/mp4">
+                    </video>
+                    <span data-category-look-title>{{ $dressLook['title'] }}</span>
+                </article>
+            @endforeach
         </div>
     </section>
 
