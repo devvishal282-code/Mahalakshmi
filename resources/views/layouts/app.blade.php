@@ -24,7 +24,7 @@
         </a>
         <button class="menu-toggle" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
         <nav class="main-nav" aria-label="Main navigation">
-            <a href="{{ route('home') }}#home" @class(['is-active' => request()->routeIs('home')]) @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
+            <a href="{{ route('home') }}" @class(['is-active' => request()->routeIs('home')]) @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
             <a href="{{ route('collections.index') }}" data-nav-collections @class(['is-active' => request()->routeIs('collections.*', 'festive-favorites')]) @if (request()->routeIs('collections.*', 'festive-favorites')) aria-current="page" @endif>Collections</a>
             <a href="{{ route('categories.index') }}" data-nav-categories @class(['is-active' => request()->routeIs('categories.*', 'products.*', 'storefront.*')]) @if (request()->routeIs('categories.*', 'products.*', 'storefront.*')) aria-current="page" @endif>Categories</a>
             <a href="{{ route('pages.about-us') }}" @class(['is-active' => request()->routeIs('pages.about-us')]) @if (request()->routeIs('pages.about-us')) aria-current="page" @endif>About us</a>
@@ -41,12 +41,13 @@
                     <div class="category-switcher" data-category-switcher role="group" aria-label="Choose shopping category">
                         @foreach ($navigationCategoryData as $navigationCategoryOption)
                             <button
-                                class="category-switcher-option"
+                                @class(['category-switcher-option', 'is-active' => $navigationCategoryOption['selected']])
                                 type="button"
                                 data-category-switch-option="{{ $navigationCategoryOption['key'] }}"
+                                data-category-value="{{ $navigationCategoryOption['value'] }}"
                                 data-category-selection-endpoint="{{ $navigationCategoryOption['selection_endpoint'] }}"
                                 data-category-destination="{{ $navigationCategoryOption['categories_url'] }}"
-                                aria-pressed="false"
+                                aria-pressed="{{ $navigationCategoryOption['selected'] ? 'true' : 'false' }}"
                             >
                                 <i class="fa-solid {{ $navigationCategoryOption['icon'] }}" aria-hidden="true"></i>
                                 <span>{{ $navigationCategoryOption['name'] }}</span>
@@ -108,12 +109,23 @@
             <div class="footer-column">
                 <h4>Categories</h4>
                 @forelse ($navigationCategories as $navigationCategory)
-                    <a href="{{ route('home') }}#category-{{ \Illuminate\Support\Str::slug($navigationCategory->name) }}">{{ $navigationCategory->name }}</a>
+                    <a
+                        href="{{ route('home') }}"
+                        data-storefront-selection-link
+                        data-category-value="{{ $navigationCategory->getRouteKey() }}"
+                        data-category-selection-endpoint="{{ route('storefront.categories.selections.store') }}"
+                    >{{ $navigationCategory->name }}</a>
                     @foreach ($navigationCategory->subcategories as $navigationSubcategory)
-                        <a href="{{ route('home') }}#subcategory-{{ \Illuminate\Support\Str::slug($navigationCategory->name) }}--{{ \Illuminate\Support\Str::slug($navigationSubcategory->name) }}">{{ $navigationSubcategory->name }}</a>
+                        <a
+                            href="{{ route('home') }}"
+                            data-storefront-selection-link
+                            data-category-value="{{ $navigationCategory->getRouteKey() }}"
+                            data-subcategory-value="{{ $navigationSubcategory->getRouteKey() }}"
+                            data-category-selection-endpoint="{{ route('storefront.categories.selections.store') }}"
+                        >{{ $navigationSubcategory->name }}</a>
                     @endforeach
                 @empty
-                    <a href="{{ route('home') }}#products">Shop all categories</a>
+                    <a href="{{ route('home') }}">Shop all categories</a>
                 @endforelse
             </div>
         </div>

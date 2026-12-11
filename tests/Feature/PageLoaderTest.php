@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+
+uses(LazilyRefreshDatabase::class);
+
 it('renders pages without a loader or scroll lock', function () {
     $this->get(route('home'))
         ->assertOk()

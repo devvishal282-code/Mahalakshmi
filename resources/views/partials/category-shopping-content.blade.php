@@ -21,6 +21,7 @@
                 <button
                     type="button"
                     data-subcategory-filter="{{ \Illuminate\Support\Str::slug($subcategory->name) }}"
+                    data-subcategory-value="{{ $subcategory->getRouteKey() }}"
                     aria-pressed="false"
                 >
                     {{ $subcategory->name }}
@@ -41,5 +42,5 @@
         <p>This edit is being curated right now. Try another collection or visit again soon.</p>
     </div>
 
-    <a class="button outline view-all" href="{{ route('collections.index', ['category' => $experience['key']]) }}">View all products</a>
+    <a class="button outline view-all" href="{{ route('collections.index') }}">View all products</a>
 </div>

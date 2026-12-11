@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SelectStorefrontCategoryRequest;
 use App\Models\Category;
 use App\Models\Subcategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class StorefrontController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $categories = Category::query()
             ->where('status', 'active')
@@ -35,10 +37,33 @@ class StorefrontController extends Controller
             ->map(fn (Category $category): array => $this->categoryExperience($category))
             ->values();
 
-        return view('welcome', compact('categoryOptions'));
+        $selectedCategory = $categories->firstWhere(
+            'id',
+            $request->session()->get('storefront.selected_category_id'),
+        );
+        $selectedSubcategory = $selectedCategory?->subcategories->firstWhere(
+            'id',
+            $request->session()->get('storefront.selected_subcategory_id'),
+        );
+
+        if ($selectedCategory === null) {
+            $request->session()->forget([
+                'storefront.selected_category_id',
+                'storefront.selected_subcategory_id',
+            ]);
+        } elseif ($selectedSubcategory === null) {
+            $request->session()->forget('storefront.selected_subcategory_id');
+        }
+
+        $initialSelection = [
+            'category_key' => $selectedCategory ? Str::slug($selectedCategory->name) : null,
+            'subcategory_key' => $selectedSubcategory ? Str::slug($selectedSubcategory->name) : 'all',
+        ];
+
+        return view('welcome', compact('categoryOptions', 'initialSelection'));
     }
 
-    public function categories(Request $request): View
+    public function categories(Request $request): View|RedirectResponse
     {
         $activeCategories = Category::query()
             ->where('status', 'active')
@@ -46,19 +71,32 @@ class StorefrontController extends Controller
             ->get(['id', 'name']);
 
         $requestedCategoryKey = $request->string('category')->toString();
-        $selectedCategory = $activeCategories->first(
-            fn (Category $category): bool => Str::slug($category->name) === $requestedCategoryKey
-        );
 
-        if ($selectedCategory === null && $requestedCategoryKey === '') {
-            $selectedCategory = $activeCategories->firstWhere(
-                'id',
-                $request->session()->get('storefront.selected_category_id')
+        if ($requestedCategoryKey !== '') {
+            $legacyCategory = $activeCategories->first(
+                fn (Category $category): bool => Str::slug($category->name) === $requestedCategoryKey,
             );
+
+            if ($legacyCategory !== null) {
+                $request->session()->put('storefront.selected_category_id', $legacyCategory->id);
+                $request->session()->forget('storefront.selected_subcategory_id');
+            }
+
+            return redirect()->route('categories.index');
         }
+
+        $selectedCategory = $activeCategories->firstWhere(
+            'id',
+            $request->session()->get('storefront.selected_category_id'),
+        );
 
         if ($selectedCategory !== null) {
             $request->session()->put('storefront.selected_category_id', $selectedCategory->id);
+        } else {
+            $request->session()->forget([
+                'storefront.selected_category_id',
+                'storefront.selected_subcategory_id',
+            ]);
         }
 
         $subcategories = $selectedCategory
@@ -95,9 +133,9 @@ class StorefrontController extends Controller
         return $this->productListing($request, $category, $subcategory);
     }
 
-    public function show(Category $category): JsonResponse
+    public function show(SelectStorefrontCategoryRequest $request): JsonResponse
     {
-        abort_unless($category->status === 'active', 404);
+        $category = $request->selectedCategory();
 
         $products = $category->products()
             ->with(['category:id,name', 'subcategory:id,name', 'primaryImage'])
@@ -117,7 +155,6 @@ class StorefrontController extends Controller
             'subcategories' => $subcategories
                 ->map(fn (Subcategory $subcategory): array => [
                     'name' => $subcategory->name,
-                    'url' => route('home').'#subcategory-'.$experience['key'].'--'.Str::slug($subcategory->name),
                 ])
                 ->values()
                 ->all(),
@@ -144,9 +181,10 @@ class StorefrontController extends Controller
      *     image: string,
      *     icon: string,
      *     theme: string,
+     *     value: string,
      *     endpoint: string,
      *     selection_endpoint: string,
-     *     subcategories: array<int, string>
+     *     subcategories: array<int, array{key: string, value: string}>
      * }
      */
     private function categoryExperience(Category $category): array
@@ -163,13 +201,13 @@ class StorefrontController extends Controller
             ],
             Str::contains($name, ['dress', 'wear', 'kurta', 'saree', 'fashion']) => [
                 'description' => 'Explore graceful silhouettes, rich textures and statement styles designed for every beautiful occasion.',
-                'image' => asset('storage/videos/hero thumbai.png'),
+                'image' => asset('images/storefront/graceful-silhouette.jpg'),
                 'icon' => 'fa-shirt',
                 'theme' => 'rose',
             ],
             default => [
                 'description' => 'Explore a considered collection of beautiful pieces selected for your most memorable moments.',
-                'image' => asset('images/storefront/look-soft-textures.jpg'),
+                'image' => asset('images/storefront/look-modern-heirloom.jpg'),
                 'icon' => 'fa-wand-magic-sparkles',
                 'theme' => 'wine',
             ],
@@ -182,11 +220,15 @@ class StorefrontController extends Controller
             'image' => $presentation['image'],
             'icon' => $presentation['icon'],
             'theme' => $presentation['theme'],
-            'endpoint' => route('storefront.categories.show', $category),
-            'selection_endpoint' => route('storefront.categories.selections.store', $category),
+            'value' => $category->getRouteKey(),
+            'endpoint' => route('storefront.categories.show'),
+            'selection_endpoint' => route('storefront.categories.selections.store'),
             'subcategories' => $category->relationLoaded('subcategories')
                 ? $category->subcategories
-                    ->map(fn ($subcategory): string => Str::slug($subcategory->name))
+                    ->map(fn (Subcategory $subcategory): array => [
+                        'key' => Str::slug($subcategory->name),
+                        'value' => $subcategory->getRouteKey(),
+                    ])
                     ->values()
                     ->all()
                 : [],
@@ -199,6 +241,12 @@ class StorefrontController extends Controller
         ?Subcategory $subcategory = null
     ): View {
         $request->session()->put('storefront.selected_category_id', $category->id);
+
+        if ($subcategory !== null) {
+            $request->session()->put('storefront.selected_subcategory_id', $subcategory->id);
+        } else {
+            $request->session()->forget('storefront.selected_subcategory_id');
+        }
 
         $products = $category->products()
             ->visibleInStorefront()

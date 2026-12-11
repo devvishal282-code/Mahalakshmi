@@ -13,7 +13,6 @@
         aria-label="Selected category products"
         data-collection-catalog
         data-selected-category-key="{{ $selectedCategory ? \Illuminate\Support\Str::slug($selectedCategory->name) : '' }}"
-        data-collections-url="{{ route('collections.index') }}"
     >
         <div class="product-grid collection-catalog-grid" data-collection-product-grid>
             @foreach ($products as $product)

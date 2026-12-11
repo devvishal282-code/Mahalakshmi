@@ -14,9 +14,8 @@ class CollectionSeeder extends Seeder
     {
         $images = [
             ['url' => 'images/storefront/festive-pink.jpg', 'alt' => 'Elegant Indian outfit in a warm festive tone'],
-            ['url' => 'images/storefront/look-soft-textures.jpg', 'alt' => 'Detailed Indian outfit with soft textures'],
             ['url' => 'images/storefront/graceful-silhouette.jpg', 'alt' => 'Contemporary Indian outfit with a graceful silhouette'],
-            ['url' => 'videos/hero thumbai.png', 'alt' => 'Ivory embroidered outfit with traditional jewellery'],
+            ['url' => 'images/storefront/look-modern-heirloom.jpg', 'alt' => 'Ivory embroidered outfit with traditional jewellery'],
         ];
 
         $collections = [

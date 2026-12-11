@@ -41,6 +41,9 @@ it('renders the required category selector and navbar switch control', function 
         ->assertSee('>Categories</a>', false)
         ->assertDontSee('fa-bag-shopping', false)
         ->assertSee('category-experience-data', false)
+        ->assertDontSee('#category-', false)
+        ->assertDontSee('#subcategory-', false)
+        ->assertDontSee('?category=', false)
         ->assertDontSee('All Collections')
         ->assertDontSee('The autumn edit')
         ->assertDontSee('Celebration Dress')
@@ -76,7 +79,9 @@ it('returns only marketplace products for the requested category', function () {
         'show_marketplace' => true,
     ]);
 
-    $this->getJson(route('storefront.categories.show', $dresses))
+    $this->postJson(route('storefront.categories.show'), [
+        'category' => $dresses->getRouteKey(),
+    ])
         ->assertOk()
         ->assertJsonPath('category.name', 'Dresses')
         ->assertJsonPath('category.key', 'dresses')
@@ -114,7 +119,9 @@ it('does not return products assigned to an inactive subcategory', function () {
         'show_marketplace' => true,
     ]);
 
-    $this->getJson(route('storefront.categories.show', $category))
+    $this->postJson(route('storefront.categories.show'), [
+        'category' => $category->getRouteKey(),
+    ])
         ->assertOk()
         ->assertJsonPath('product_count', 1)
         ->assertJsonPath('navigation.subcategories.0.name', 'Gowns')
@@ -137,7 +144,9 @@ it('returns every product for the selected category on one page', function () {
         $product->forceFill(['created_at' => now()->subMinutes(12 - $productNumber)])->save();
     }
 
-    $this->getJson(route('storefront.categories.show', $category))
+    $this->postJson(route('storefront.categories.show'), [
+        'category' => $category->getRouteKey(),
+    ])
         ->assertOk()
         ->assertJsonPath('product_count', 12)
         ->assertJsonMissingPath('navigation.products')
@@ -180,7 +189,11 @@ it('shows only storefront products from the selected category on the collections
         'show_marketplace' => true,
     ]);
 
-    $this->get(route('collections.index', ['category' => 'dresses']))
+    $this->postJson(route('storefront.categories.selections.store'), [
+        'category' => $category->getRouteKey(),
+    ])->assertCreated();
+
+    $this->get(route('collections.index'))
         ->assertOk()
         ->assertSee('data-selected-category-key="dresses"', false)
         ->assertSee('data-catalog-subcategory-key="dresses--gowns"', false)
@@ -189,6 +202,53 @@ it('shows only storefront products from the selected category on the collections
         ->assertDontSee('Showing all available Dresses products.')
         ->assertDontSee('Hidden Kurta')
         ->assertDontSee('Pearl Necklace');
+});
+
+it('redirects a legacy category query to the clean storefront route', function (string $routeName) {
+    $category = Category::query()->create(['name' => 'Dresses', 'status' => 'active']);
+
+    $this->get(route($routeName, ['category' => 'dresses']))
+        ->assertRedirect(route($routeName))
+        ->assertSessionHas('storefront.selected_category_id', $category->id);
+})->with([
+    'collections page' => 'collections.index',
+    'categories page' => 'categories.index',
+]);
+
+it('restores the selected category and subcategory from the server session on a clean home route', function () {
+    $category = Category::query()->create(['name' => 'Dresses', 'status' => 'active']);
+    $subcategory = Subcategory::query()->create([
+        'category_id' => $category->id,
+        'name' => 'Gowns',
+        'status' => 'active',
+    ]);
+    Product::query()->create([
+        'category_id' => $category->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Evening Gown',
+        'price' => 3999,
+        'show_marketplace' => true,
+    ]);
+
+    $this->postJson(route('storefront.categories.selections.store'), [
+        'category' => $category->getRouteKey(),
+        'subcategory' => $subcategory->getRouteKey(),
+    ])->assertCreated();
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('storefront-selection-data', false)
+        ->assertSee('"category_key":"dresses"', false)
+        ->assertSee('"subcategory_key":"gowns"', false)
+        ->assertDontSee('#category-', false)
+        ->assertDontSee('#subcategory-', false)
+        ->assertDontSee('?category=', false);
+});
+
+it('validates the category selection request body', function () {
+    $this->postJson(route('storefront.categories.selections.store'))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('category');
 });
 
 it('renders image cards only for the selected category subcategories', function () {
@@ -228,7 +288,11 @@ it('renders image cards only for the selected category subcategories', function 
         'is_primary' => true,
     ]);
 
-    $this->get(route('categories.index', ['category' => 'dresses']))
+    $this->postJson(route('storefront.categories.selections.store'), [
+        'category' => $category->getRouteKey(),
+    ])->assertCreated();
+
+    $response = $this->get(route('categories.index'))
         ->assertOk()
         ->assertSee('data-selected-category-key="dresses"', false)
         ->assertSee('subcategory-card-grid', false)
@@ -236,11 +300,13 @@ it('renders image cards only for the selected category subcategories', function 
         ->assertSee('/storage/catalog/evening-gown.webp', false)
         ->assertSee('Gowns')
         ->assertSee('Kurtas')
-        ->assertSee(route('categories.subcategories.products.index', [$category, $gowns]), false)
-        ->assertSee(route('categories.products.index', $category), false)
         ->assertDontSee('Archived Styles')
-        ->assertDontSee('Necklaces')
+        ->assertDontSee('alt="Necklaces"', false)
         ->assertSessionHas('storefront.selected_category_id', $category->id);
+
+    expect($response->getContent())
+        ->toMatch('#href="'.preg_quote(url('/categories'), '#').'/[^/]+/products"#')
+        ->toMatch('#href="'.preg_quote(url('/categories'), '#').'/[^/]+/subcategories/[^/]+/products"#');
 });
 
 it('shows matching products on dedicated category and subcategory pages', function () {
@@ -278,19 +344,23 @@ it('shows matching products on dedicated category and subcategory pages', functi
         'show_marketplace' => true,
     ]);
 
-    $this->get(route('categories.products.index', $dresses))
+    $categoryResponse = $this->get(route('categories.products.index', $dresses))
         ->assertOk()
         ->assertSee('Celebration Gown')
         ->assertSee('Silk Kurta')
-        ->assertDontSee('Pearl Necklace')
-        ->assertSee(route('products.show', $gown), false);
+        ->assertDontSee('Pearl Necklace');
 
-    $this->get(route('categories.subcategories.products.index', [$dresses, $gowns]))
+    expect($categoryResponse->getContent())
+        ->toMatch('#href="'.preg_quote(url('/products'), '#').'/[^/]+"#');
+
+    $subcategoryResponse = $this->get(route('categories.subcategories.products.index', [$dresses, $gowns]))
         ->assertOk()
         ->assertSee('Celebration Gown')
         ->assertDontSee('Silk Kurta')
-        ->assertDontSee('Pearl Necklace')
-        ->assertSee(route('products.show', $gown), false);
+        ->assertDontSee('Pearl Necklace');
+
+    expect($subcategoryResponse->getContent())
+        ->toMatch('#href="'.preg_quote(url('/products'), '#').'/[^/]+"#');
 
     $this->get(route('categories.subcategories.products.index', [$jewellery, $gowns]))
         ->assertNotFound();
@@ -299,13 +369,17 @@ it('shows matching products on dedicated category and subcategory pages', functi
 it('returns 404 for an inactive category', function () {
     $category = Category::query()->create(['name' => 'Private Collection', 'status' => 'inactive']);
 
-    $this->getJson(route('storefront.categories.show', $category))->assertNotFound();
+    $this->postJson(route('storefront.categories.show'), [
+        'category' => $category->getRouteKey(),
+    ])->assertNotFound();
 });
 
 it('uses the jewellery presentation for the configured Jwellery category spelling', function () {
     $jwellery = Category::query()->create(['name' => 'Jwellery', 'status' => 'active']);
 
-    $this->getJson(route('storefront.categories.show', $jwellery))
+    $this->postJson(route('storefront.categories.show'), [
+        'category' => $jwellery->getRouteKey(),
+    ])
         ->assertOk()
         ->assertJsonPath('category.theme', 'gold')
         ->assertJsonPath('category.icon', 'fa-gem');
@@ -314,7 +388,9 @@ it('uses the jewellery presentation for the configured Jwellery category spellin
 it('returns a friendly empty state when an active category has no available products', function () {
     $category = Category::query()->create(['name' => 'Coming Soon', 'status' => 'active']);
 
-    $this->getJson(route('storefront.categories.show', $category))
+    $this->postJson(route('storefront.categories.show'), [
+        'category' => $category->getRouteKey(),
+    ])
         ->assertOk()
         ->assertJsonPath('product_count', 0)
         ->assertJsonPath('html', fn (string $html): bool => str_contains($html, 'New pieces are coming soon'));

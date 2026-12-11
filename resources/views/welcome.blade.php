@@ -34,11 +34,12 @@
     </dialog>
 
     <script type="application/json" id="category-experience-data">@json($categoryOptions)</script>
+    <script type="application/json" id="storefront-selection-data">@json($initialSelection)</script>
 @endif
 
 <main id="home">
     <section class="hero" aria-label="Festive collection">
-        <video class="hero-video" muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('storage/videos/hero thumbai.png') }}" aria-label="Woman walking in a meadow">
+        <video class="hero-video" muted loop playsinline preload="none" data-deferred-autoplay poster="{{ asset('images/storefront/graceful-silhouette.jpg') }}" aria-label="Woman walking in a meadow">
             <source data-src="{{ asset('storage/videos/hero-meadow.mp4') }}" type="video/mp4" />
         </video>
         <div class="hero-copy">

@@ -5,9 +5,8 @@
 
     @php($images = [
         ['src' => asset('images/storefront/festive-pink.jpg'), 'alt' => 'Elegant Indian outfit in a warm festive tone'],
-        ['src' => asset('images/storefront/look-soft-textures.jpg'), 'alt' => 'Detailed Indian outfit with soft textures'],
         ['src' => asset('images/storefront/graceful-silhouette.jpg'), 'alt' => 'Contemporary Indian outfit with a graceful silhouette'],
-        ['src' => asset('storage/videos/hero thumbai.png'), 'alt' => 'Ivory embroidered outfit with traditional jewellery'],
+        ['src' => asset('images/storefront/look-modern-heirloom.jpg'), 'alt' => 'Ivory embroidered outfit with traditional jewellery'],
     ])
     <section class="festive-product-grid" aria-label="{{ $title }} collection">
         @foreach ($products as $index => $product)

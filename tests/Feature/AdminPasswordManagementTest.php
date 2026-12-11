@@ -59,13 +59,27 @@ it('sends a hashed six digit OTP to the submitted admin email', function () {
         ->and($passwordReset->expires_at->isFuture())->toBeTrue();
 });
 
-it('rejects an email that does not belong to an admin', function () {
+it('does not reveal whether the submitted email belongs to an admin', function () {
     Mail::fake();
 
     $this->post(route('admin.password.email'), ['email' => 'unknown@example.com'])
-        ->assertRedirect(route('admin.password.forgot'))
-        ->assertSessionMissing('admin_password_reset.pending')
-        ->assertSessionHasErrors(['email' => 'Email does not exist.']);
+        ->assertRedirect(route('admin.password.otp'))
+        ->assertSessionHas('admin_password_reset.pending', true)
+        ->assertSessionHas('status', 'A verification code has been sent to your email.')
+        ->assertSessionDoesntHaveErrors();
+
+    $this->from(route('admin.password.otp'))
+        ->post(route('admin.password.otp.resend'))
+        ->assertRedirect(route('admin.password.otp'))
+        ->assertSessionHasErrors('otp');
+
+    $this->travel((int) config('auth.admin_password_reset.resend_cooldown_seconds'))->seconds();
+
+    $this->from(route('admin.password.otp'))
+        ->post(route('admin.password.otp.resend'))
+        ->assertRedirect(route('admin.password.otp'))
+        ->assertSessionHas('status', 'A new verification code has been sent.')
+        ->assertSessionDoesntHaveErrors();
 
     Mail::assertNothingSent();
 });

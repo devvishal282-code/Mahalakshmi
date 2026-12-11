@@ -74,9 +74,9 @@ Route::get('/categories/{category}/products', [StorefrontController::class, 'cat
     ->name('categories.products.index');
 Route::get('/categories/{category}/subcategories/{subcategory}/products', [StorefrontController::class, 'subcategoryProducts'])
     ->name('categories.subcategories.products.index');
-Route::get('/shop/categories/{category}', [StorefrontController::class, 'show'])
+Route::post('/shop/category', [StorefrontController::class, 'show'])
     ->name('storefront.categories.show');
-Route::post('/shop/categories/{category}/selections', [CategorySelectionController::class, 'store'])
+Route::post('/shop/category-selection', [CategorySelectionController::class, 'store'])
     ->middleware('throttle:category-selection')
     ->name('storefront.categories.selections.store');
 

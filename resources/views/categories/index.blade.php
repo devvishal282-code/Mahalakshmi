@@ -7,7 +7,6 @@
     class="categories-page"
     data-category-directory
     data-selected-category-key="{{ $selectedCategory ? \Illuminate\Support\Str::slug($selectedCategory->name) : '' }}"
-    data-categories-url="{{ route('categories.index') }}"
 >
     <header class="categories-page-heading">
         <p class="eyebrow collection-page-eyebrow">SHOP YOUR WAY</p>

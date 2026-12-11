@@ -125,9 +125,17 @@ class AdminLoginController extends Controller
             ->first();
 
         if ($admin === null) {
-            return back()
-                ->withErrors(['email' => 'Email does not exist.'])
-                ->withInput();
+            $request->session()->put([
+                self::SESSION_PENDING => true,
+                self::SESSION_EMAIL => $email,
+                self::SESSION_RESEND_AT => now()->addSeconds(
+                    (int) config('auth.admin_password_reset.resend_cooldown_seconds')
+                )->timestamp,
+            ]);
+
+            return redirect()
+                ->route('admin.password.otp')
+                ->with('status', 'A verification code has been sent to your email.');
         }
 
         [$passwordReset, $otp] = $this->issueOtp($admin);
@@ -250,7 +258,20 @@ class AdminLoginController extends Controller
             : null;
 
         if ($passwordReset === null || ! $passwordReset->user->is_admin) {
-            return back()->with('status', 'If the reset request is valid, a new verification code has been sent.');
+            $resendAt = (int) $request->session()->get(self::SESSION_RESEND_AT, 0);
+
+            if ($resendAt > now()->timestamp) {
+                $seconds = max(1, $resendAt - now()->timestamp);
+
+                return back()->withErrors(['otp' => "Please wait {$seconds} seconds before requesting another code."]);
+            }
+
+            $request->session()->put(
+                self::SESSION_RESEND_AT,
+                now()->addSeconds((int) config('auth.admin_password_reset.resend_cooldown_seconds'))->timestamp,
+            );
+
+            return back()->with('status', 'A new verification code has been sent.');
         }
 
         if ($passwordReset->resend_available_at->isFuture()) {

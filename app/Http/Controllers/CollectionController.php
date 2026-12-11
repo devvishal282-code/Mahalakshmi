@@ -7,12 +7,13 @@ use App\Models\Collection;
 use App\Models\Product;
 use App\Models\Subcategory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class CollectionController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $collections = Collection::query()
             ->where('status', 'active')
@@ -30,29 +31,57 @@ class CollectionController extends Controller
             ->get(['id', 'name']);
 
         $requestedCategoryKey = $request->string('category')->toString();
-        $selectedCategory = $activeCategories->first(
-            fn (Category $category): bool => Str::slug($category->name) === $requestedCategoryKey
-        );
 
-        if ($selectedCategory === null && $requestedCategoryKey === '') {
-            $selectedCategory = $activeCategories->firstWhere(
-                'id',
-                $request->session()->get('storefront.selected_category_id')
+        if ($requestedCategoryKey !== '') {
+            $legacyCategory = $activeCategories->first(
+                fn (Category $category): bool => Str::slug($category->name) === $requestedCategoryKey,
             );
+
+            if ($legacyCategory !== null) {
+                $request->session()->put('storefront.selected_category_id', $legacyCategory->id);
+                $legacySubcategory = Subcategory::query()
+                    ->where('category_id', $legacyCategory->id)
+                    ->where('status', 'active')
+                    ->get(['id', 'name'])
+                    ->first(
+                        fn (Subcategory $subcategory): bool => Str::slug($subcategory->name) === $request->string('subcategory')->toString(),
+                    );
+
+                if ($legacySubcategory !== null) {
+                    $request->session()->put('storefront.selected_subcategory_id', $legacySubcategory->id);
+                } else {
+                    $request->session()->forget('storefront.selected_subcategory_id');
+                }
+            }
+
+            return redirect()->route('collections.index');
         }
+
+        $selectedCategory = $activeCategories->firstWhere(
+            'id',
+            $request->session()->get('storefront.selected_category_id'),
+        );
 
         if ($selectedCategory !== null) {
             $request->session()->put('storefront.selected_category_id', $selectedCategory->id);
+        } else {
+            $request->session()->forget([
+                'storefront.selected_category_id',
+                'storefront.selected_subcategory_id',
+            ]);
         }
 
-        $requestedSubcategoryKey = $request->string('subcategory')->toString();
-        $selectedSubcategory = $selectedCategory && $requestedSubcategoryKey !== ''
+        $selectedSubcategoryId = $request->session()->get('storefront.selected_subcategory_id');
+        $selectedSubcategory = $selectedCategory && $selectedSubcategoryId !== null
             ? Subcategory::query()
                 ->where('category_id', $selectedCategory->id)
                 ->where('status', 'active')
-                ->get(['id', 'name'])
-                ->first(fn (Subcategory $subcategory): bool => Str::slug($subcategory->name) === $requestedSubcategoryKey)
+                ->find($selectedSubcategoryId, ['id', 'name'])
             : null;
+
+        if ($selectedSubcategory === null) {
+            $request->session()->forget('storefront.selected_subcategory_id');
+        }
 
         $products = Product::query()
             ->visibleInStorefront()
@@ -96,7 +125,7 @@ class CollectionController extends Controller
 
     public function festiveFavorites(): View
     {
-        return $this->collectionPage('collections.festive-favorites');
+        return view('festive-favorites');
     }
 
     public function festiveFavoritesCollection(): View

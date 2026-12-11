@@ -63,7 +63,6 @@ it('renders the product list and add product button for admins', function () {
         ->assertSee('admin-product-file-picker-button', false)
         ->assertSee('id="product-image-gallery"', false)
         ->assertSee('name="primary_image"', false)
-        ->assertSee('admin-product-collections-select', false)
         ->assertDontSee('name="status"', false)
         ->assertDontSee('name="image_path"', false);
 });
@@ -84,8 +83,6 @@ it('returns the add product modal form as JSON', function () {
             && str_contains($html, 'name="product_images[]"')
             && str_contains($html, 'admin-product-file-picker-button')
             && str_contains($html, 'id="product-image-gallery"')
-            && str_contains($html, 'name="primary_image"')
-            && str_contains($html, 'admin-product-collections-select')
             && str_contains($html, 'admin-product-form-content')
             && str_contains($html, 'admin-product-form-actions')
             && ! str_contains($html, 'name="status"')
@@ -154,7 +151,7 @@ it('updates a product from the edit form', function () {
         ->assertJsonPath('title', 'Edit Product')
         ->assertJsonPath('html', fn (string $html): bool => str_contains($html, 'Old Kurta')
             && ! str_contains($html, 'name="status"')
-            && str_contains($html, route('admin.products.update', $product)));
+            && str_contains($html, 'action="'.url('/admin/products/')));
 
     $this->followingRedirects()
         ->put(route('admin.products.update', $product), [

@@ -11,7 +11,7 @@ class WhatsAppEnquiryController extends Controller
 {
     public function store(Request $request, Product $product): JsonResponse
     {
-        abort_unless($product->show_marketplace, 404);
+        abort_unless($product->isVisibleInStorefront(), 404);
 
         AdminNotification::query()->create([
             'product_id' => $product->id,

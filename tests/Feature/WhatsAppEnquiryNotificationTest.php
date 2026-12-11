@@ -3,6 +3,7 @@
 use App\Models\AdminNotification;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Subcategory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
@@ -86,13 +87,33 @@ it('returns 404 when a WhatsApp enquiry is submitted for a hidden product', func
     $this->assertDatabaseCount('admin_notifications', 0);
 });
 
+it('returns 404 when a WhatsApp enquiry is submitted for a product in an inactive category', function () {
+    $category = Category::query()->create([
+        'name' => 'Archived Jewellery',
+        'status' => 'draft',
+    ]);
+    $product = Product::query()->create([
+        'category_id' => $category->id,
+        'name' => 'Archived Necklace',
+        'price' => 1999,
+        'show_marketplace' => true,
+    ]);
+
+    $this->postJson(route('products.whatsapp-enquiries.store', $product))
+        ->assertNotFound();
+
+    $this->assertDatabaseCount('admin_notifications', 0);
+});
+
 it('records the category selected from the choose-category popup', function () {
     $category = Category::query()->create([
         'name' => 'Dresses',
         'status' => 'active',
     ]);
 
-    $this->postJson(route('storefront.categories.selections.store', $category))
+    $this->postJson(route('storefront.categories.selections.store'), [
+        'category' => $category->getRouteKey(),
+    ])
         ->assertCreated()
         ->assertJsonPath('message', 'Category selection recorded.')
         ->assertSessionHas('storefront.selected_category_id', $category->id);
@@ -103,6 +124,45 @@ it('records the category selected from the choose-category popup', function () {
         'message' => 'A customer selected Dresses from the choose-category popup.',
         'read_at' => null,
     ]);
+});
+
+it('stores a selected subcategory from the request body without putting it in the route', function () {
+    $category = Category::query()->create([
+        'name' => 'Dresses',
+        'status' => 'active',
+    ]);
+    $subcategory = Subcategory::query()->create([
+        'category_id' => $category->id,
+        'name' => 'Gowns',
+        'status' => 'active',
+    ]);
+
+    $this->postJson(route('storefront.categories.selections.store'), [
+        'category' => $category->getRouteKey(),
+        'subcategory' => $subcategory->getRouteKey(),
+    ])
+        ->assertCreated()
+        ->assertJsonPath('category', 'Dresses')
+        ->assertJsonPath('subcategory', 'Gowns')
+        ->assertSessionHas('storefront.selected_category_id', $category->id)
+        ->assertSessionHas('storefront.selected_subcategory_id', $subcategory->id);
+});
+
+it('returns 404 when the selected subcategory belongs to another category', function () {
+    $category = Category::query()->create(['name' => 'Dresses', 'status' => 'active']);
+    $otherCategory = Category::query()->create(['name' => 'Jewellery', 'status' => 'active']);
+    $subcategory = Subcategory::query()->create([
+        'category_id' => $otherCategory->id,
+        'name' => 'Necklaces',
+        'status' => 'active',
+    ]);
+
+    $this->postJson(route('storefront.categories.selections.store'), [
+        'category' => $category->getRouteKey(),
+        'subcategory' => $subcategory->getRouteKey(),
+    ])->assertNotFound();
+
+    $this->assertDatabaseCount('admin_notifications', 0);
 });
 
 it('marks notifications as read for an authenticated admin', function () {

@@ -30,17 +30,15 @@ class AppServiceProvider extends ServiceProvider
             $navigationCategoryData = $navigationCategories
                 ->map(fn (Category $category): array => [
                     'key' => Str::slug($category->name),
+                    'value' => $category->getRouteKey(),
                     'name' => $category->name,
                     'icon' => Str::contains(Str::lower($category->name), ['jewellery', 'jwellery', 'jewelry', 'jewel'])
                         ? 'fa-gem'
                         : 'fa-shirt',
-                    'collection_url' => route('collections.index', [
-                        'category' => Str::slug($category->name),
-                    ]),
-                    'categories_url' => route('categories.index', [
-                        'category' => Str::slug($category->name),
-                    ]),
-                    'selection_endpoint' => route('storefront.categories.selections.store', $category),
+                    'collection_url' => route('collections.index'),
+                    'categories_url' => route('categories.index'),
+                    'selection_endpoint' => route('storefront.categories.selections.store'),
+                    'selected' => (int) request()->session()->get('storefront.selected_category_id') === (int) $category->id,
                 ])
                 ->values();
 
@@ -89,10 +87,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('category-selection', function (Request $request): Limit {
-            $category = $request->route('category');
-            $categoryId = is_object($category) ? $category->getKey() : (string) $category;
+            $category = hash('sha256', $request->string('category')->toString());
 
-            return Limit::perMinute(10)->by($categoryId.'|'.$request->ip());
+            return Limit::perMinute(10)->by($category.'|'.$request->ip());
         });
     }
 }

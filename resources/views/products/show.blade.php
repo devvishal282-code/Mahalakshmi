@@ -18,11 +18,11 @@
         <a href="{{ route('home') }}">Home</a>
         <span aria-hidden="true">/</span>
         @if ($product->category)
-            <a href="{{ route('home') }}#products">{{ $product->category->name }}</a>
+            <a href="{{ route('categories.index') }}">{{ $product->category->name }}</a>
             <span aria-hidden="true">/</span>
         @endif
-        @if ($product->subcategory)
-            <a href="{{ route('home') }}#subcategory-{{ $product->subcategory->getRouteKey() }}">{{ $product->subcategory->name }}</a>
+        @if ($product->subcategory && $product->category)
+            <a href="{{ route('categories.subcategories.products.index', [$product->category, $product->subcategory]) }}">{{ $product->subcategory->name }}</a>
             <span aria-hidden="true">/</span>
         @endif
         <span>{{ $product->name }}</span>

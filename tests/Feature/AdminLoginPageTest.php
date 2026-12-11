@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+
+uses(LazilyRefreshDatabase::class);
+
 it('shows an unlinked admin login form at the admin route', function () {
     $this->get(route('admin'))
         ->assertOk()

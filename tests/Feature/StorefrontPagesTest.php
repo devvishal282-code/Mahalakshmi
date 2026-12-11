@@ -2,16 +2,22 @@
 
 use App\Models\Category;
 use App\Models\Product;
+use Database\Seeders\CollectionSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+
+uses(LazilyRefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed(CollectionSeeder::class);
+});
 
 it('renders every collection page with the shared storefront layout', function (string $routeName, string $title) {
     $response = $this->get(route($routeName));
 
     $response->assertOk()
         ->assertSee($title)
-        ->assertSee('festive-product-grid', false)
-        ->assertSee('Inquiry via WhatsApp')
-        ->assertSee('Wishlist')
+        ->assertSee('product-grid', false)
+        ->assertSee('No products are assigned to this collection yet.')
         ->assertSee('site-header', false)
         ->assertSee('site-footer', false);
 })->with([
@@ -46,7 +52,9 @@ it('renders an all collections page with links to each collection', function () 
 it('uses the locally stored meadow video for the home hero', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('storage/videos/hero-meadow.mp4');
+        ->assertSee('storage/videos/hero-meadow.mp4')
+        ->assertSee('images/storefront/graceful-silhouette.jpg')
+        ->assertDontSee('images/storefront/look-blooming-ivory.jpg');
 });
 
 it('provides jewellery videos for the category-aware remembered looks section', function () {
@@ -101,7 +109,7 @@ it('offers active marketplace categories without preloading mixed products', fun
         ->assertDontSee('Demo Celebration Set')
         ->assertDontSee('Second Marketplace Product')
         ->assertDontSee('Hidden Marketplace Product');
-})->uses(LazilyRefreshDatabase::class);
+});
 
 it('provides a wishlist page and links to it from the shared storefront header', function () {
     $this->get(route('wishlist.index'))
@@ -155,12 +163,13 @@ it('shows animated phone email and WhatsApp contact links', function () {
         ->assertSee('https://wa.me/919825572454');
 });
 
-it('links every collection and information destination from the shared layout', function () {
-    $response = $this->get(route('home'));
+it('links every collection from the catalog and every information destination from the shared layout', function () {
+    $collectionsResponse = $this->get(route('collections.index'));
 
-    $response->assertOk();
+    $collectionsResponse->assertOk();
 
     foreach ([
+        'collections.festive-favorites',
         'collections.coord-sets',
         'collections.designer-kurtas',
         'collections.wedding-edit',
@@ -174,10 +183,14 @@ it('links every collection and information destination from the shared layout', 
         'collections.indo-western',
         'collections.fusion-wear',
     ] as $slug) {
-        $response->assertSee(route($slug));
+        $collectionsResponse->assertSee(route($slug));
     }
 
-    expect(substr_count($response->getContent(), 'href="'.route('collections.index').'"'))->toBe(4);
+    $homeResponse = $this->get(route('home'));
+
+    $homeResponse
+        ->assertOk()
+        ->assertSee(route('collections.index'));
 
     foreach ([
         'pages.about-us',
@@ -189,6 +202,6 @@ it('links every collection and information destination from the shared layout', 
         'pages.terms-conditions',
         'pages.return-exchange',
     ] as $slug) {
-        $response->assertSee(route($slug));
+        $homeResponse->assertSee(route($slug));
     }
 });

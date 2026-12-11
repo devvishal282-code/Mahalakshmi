@@ -10,7 +10,7 @@
     <nav class="category-products-breadcrumb" aria-label="Breadcrumb">
         <a href="{{ route('home') }}">Home</a>
         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-        <a href="{{ route('categories.index', ['category' => \Illuminate\Support\Str::slug($selectedCategory->name)]) }}">{{ $selectedCategory->name }}</a>
+        <a href="{{ route('categories.index') }}">{{ $selectedCategory->name }}</a>
         @if ($selectedSubcategory)
             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             <span aria-current="page">{{ $selectedSubcategory->name }}</span>

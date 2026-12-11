@@ -232,7 +232,7 @@ it('deletes a category and leaves its products uncategorized', function () {
         ->assertRedirect(route('admin.categories.index'))
         ->assertSessionHas('status', 'Category deleted successfully.');
 
-    $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+    $this->assertSoftDeleted($category);
     $this->assertDatabaseHas('products', [
         'id' => $product->id,
         'category_id' => null,

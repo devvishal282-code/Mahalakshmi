@@ -138,10 +138,19 @@ it('renders a dynamic product gallery and related products', function () {
         ->assertSee('Enquire on WhatsApp');
 });
 
-it('exposes marketplace products and hides products excluded from the marketplace', function () {
+it('exposes only products visible in the storefront', function () {
     $visible = Product::create(['name' => 'Marketplace Product', 'price' => 500, 'stock_quantity' => 1, 'show_marketplace' => true]);
     $hidden = Product::create(['name' => 'Hidden Product', 'price' => 500, 'stock_quantity' => 1, 'show_marketplace' => false]);
+    $inactiveCategory = Category::create(['name' => 'Inactive Category', 'status' => 'draft']);
+    $inactiveCategoryProduct = Product::create([
+        'category_id' => $inactiveCategory->id,
+        'name' => 'Inactive Category Product',
+        'price' => 500,
+        'stock_quantity' => 1,
+        'show_marketplace' => true,
+    ]);
 
     $this->get(route('products.show', $visible))->assertOk();
     $this->get(route('products.show', $hidden))->assertNotFound();
+    $this->get(route('products.show', $inactiveCategoryProduct))->assertNotFound();
 });

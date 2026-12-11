@@ -54,6 +54,14 @@ class Product extends Model
             });
     }
 
+    public function isVisibleInStorefront(): bool
+    {
+        return self::query()
+            ->visibleInStorefront()
+            ->whereKey($this->getKey())
+            ->exists();
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
